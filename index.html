@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Log">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Daily Log 2027</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f5f5f3; --surface:#ffffff; --surface2:#fafafa; --ink:#191919; --ink2:#666666; --ink3:#8a8a8a;
+  --grid:#ececec; --axis:#c2c2c2; --border:rgba(11,11,11,.10); --hover:rgba(11,11,11,.05);
+  --accent:#257de0; --accent-ink:#ffffff; --good:#006c10; --bad:#c62f30; --warn:#9a5b00; --warn-bg:#fff4dc;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --radius:10px; --shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --bg:#0b0b0b; --surface:#191919; --surface2:#202020; --ink:#efefef; --ink2:#9c9c9c; --ink3:#7a7a7a;
+    --grid:#2a2a2a; --axis:#474747; --border:rgba(255,255,255,.10); --hover:rgba(255,255,255,.06);
+    --accent:#338ced; --good:#53c556; --bad:#eb6263; --warn:#f2b84b; --warn-bg:#2d2410;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0b0b0b; --surface:#191919; --surface2:#202020; --ink:#efefef; --ink2:#9c9c9c; --ink3:#7a7a7a;
+  --grid:#2a2a2a; --axis:#474747; --border:rgba(255,255,255,.10); --hover:rgba(255,255,255,.06);
+  --accent:#338ced; --good:#53c556; --bad:#eb6263; --warn:#f2b84b; --warn-bg:#2d2410;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:18px;padding:10px 20px;flex-wrap:wrap}
+header.top h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+nav.tabs{display:flex;gap:2px}
+nav.tabs button{border:0;background:none;padding:7px 12px;border-radius:7px;cursor:pointer;color:var(--ink2);font-weight:550}
+nav.tabs button:hover{background:var(--hover);color:var(--ink)}
+nav.tabs button.on{background:var(--hover);color:var(--ink)}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--ink2);background:var(--surface);cursor:pointer;white-space:nowrap}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.pill.ok .dot{background:#0aac23}.pill.warn{color:var(--warn);background:var(--warn-bg)}.pill.warn .dot{background:#fbb315}
+main{max-width:1280px;margin:0 auto;padding:20px}
+section.view{display:none}section.view.on{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.panel{padding:16px 18px;margin-bottom:18px}
+.panel h2{font-size:15px;margin:0 0 12px;font-weight:650}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.muted{color:var(--ink2)}.small{font-size:12.5px}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:550;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--bad)}
+.btn.icon{padding:6px 9px;line-height:1}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:5px 11px;cursor:pointer;color:var(--ink2);font-weight:550;border-right:1px solid var(--border)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:var(--surface)}
+.seg button:not(.on):hover{background:var(--hover)}
+/* Dashboard */
+.weekbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.weekbar .title{font-size:20px;font-weight:650;letter-spacing:-.01em;margin-right:6px}
+.summary{display:flex;gap:26px;flex-wrap:wrap;padding:12px 18px;margin-bottom:16px}
+.summary .k{font-size:12px;color:var(--ink2)}.summary .v{font-size:18px;font-weight:650}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:12px;margin-bottom:20px}
+.kpi{padding:13px 15px 12px;display:flex;flex-direction:column;gap:2px;min-height:150px}
+.kpi .name{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px}
+.kpi .name .unit{color:var(--ink2);font-weight:400}
+.sw{width:9px;height:9px;border-radius:3px;flex:none}
+.kpi .big{font-size:27px;font-weight:650;letter-spacing:-.02em;margin-top:6px;line-height:1.1}
+.kpi .cap{font-size:12px;color:var(--ink2);margin-bottom:6px}
+.kpi .line{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);border-top:1px solid var(--grid);padding-top:4px;margin-top:2px}
+.kpi .line b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:8px;font-size:12.5px}
+.delta{font-weight:600}.delta.good{color:var(--good)}.delta.bad{color:var(--bad)}.delta.flat{color:var(--ink2)}
+.streak{color:var(--ink2)}.streak b{color:var(--ink)}
+.empty{padding:30px;text-align:center;color:var(--ink2)}
+/* Chart */
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px 11px 4px 9px;cursor:pointer;font-size:12.5px;color:var(--ink2)}
+.chip:hover{background:var(--hover)}
+.chip.on{color:var(--ink);border-color:var(--ink3);font-weight:600}
+.chip .sw{opacity:.35}.chip.on .sw{opacity:1}
+.key{display:inline-flex;gap:14px;align-items:center;font-size:12px;color:var(--ink2)}
+.key svg{vertical-align:middle}
+.cpanel{margin-bottom:4px}
+.cpanel .ch{display:flex;align-items:baseline;gap:8px;font-size:13px;padding:2px 0 0 4px}
+.cpanel .ch .nm{font-weight:600}
+.cpanel .ch .ro{color:var(--ink2);font-variant-numeric:tabular-nums;margin-left:auto;padding-right:14px}
+.cpanel svg{display:block;width:100%;touch-action:none}
+.cpanel text{fill:var(--ink2);font-size:11px;font-variant-numeric:tabular-nums}
+input[type=date]{border:1px solid var(--border);border-radius:7px;padding:4px 8px;background:var(--surface)}
+/* Entry */
+.entry-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}
+@media (max-width:900px){.entry-layout{grid-template-columns:1fr}}
+.datebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.datebar .title{font-size:20px;font-weight:650;margin-right:8px}
+.badge{font-size:12px;border-radius:999px;padding:2px 9px;border:1px solid var(--border);color:var(--ink2)}
+.badge.saved{color:var(--good)}.badge.new{color:var(--accent)}.badge.dirty{color:var(--warn);background:var(--warn-bg)}
+.group{padding:14px 18px 6px;margin-bottom:14px}
+.group h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:650}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:4px 18px}
+.field{padding:4px 0 10px}
+.field.wide{grid-column:1/-1}
+.field label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+.field label small{font-weight:400;color:var(--ink2)}
+.field input[type=text],.field input[type=number],.field input[type=time],.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:7px;padding:6px 9px;background:var(--surface2)}
+.field textarea{min-height:70px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;background:var(--surface)}
+.field.err input{outline:2px solid var(--bad)}
+.field .hint{font-size:11.5px;color:var(--ink3);margin-top:3px;min-height:16px}
+.field .hint button{border:0;background:none;color:var(--accent);padding:0;cursor:pointer;font-size:11.5px}
+.combo{position:relative;display:flex}
+.field .combo input[type=text]{border-radius:7px 0 0 7px}
+.combo-btn{border:1px solid var(--border);border-left:0;background:var(--surface2);border-radius:0 7px 7px 0;padding:0 10px;cursor:pointer;color:var(--ink2)}
+.combo-btn:hover{background:var(--hover);color:var(--ink)}
+.combo-list{position:absolute;top:100%;left:0;right:0;z-index:30;margin:4px 0 0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:260px;overflow:auto}
+.combo-list li{padding:6px 9px;border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.combo-list li:hover,.combo-list li.act{background:var(--hover)}
+.combo-list li small{color:var(--ink3);white-space:nowrap}
+.combo-list li.new{color:var(--accent)}
+.opts{display:flex;flex-wrap:wrap;gap:4px}
+.opts button{min-width:36px;border:1px solid var(--border);background:var(--surface2);border-radius:7px;padding:5px 9px;cursor:pointer;font-weight:550}
+.opts button:hover{background:var(--hover)}
+.opts button.on{background:var(--accent);color:#fff;border-color:transparent}
+.savebar{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;padding:12px 0;background:linear-gradient(transparent,var(--bg) 35%)}
+.recent{padding:14px 16px;position:sticky;top:70px}
+.recent h3{font-size:13px;margin:0 0 8px}
+.recent ul{list-style:none;margin:0;padding:0}
+.recent li{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:13px}
+.recent li:hover{background:var(--hover)}
+.recent li.cur{background:var(--hover);font-weight:600}
+.recent .bar{flex:1;height:6px;border-radius:3px;background:var(--grid);overflow:hidden}
+.recent .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.recent .pct{width:34px;text-align:right;color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+/* Tables */
+.tablewrap{overflow:auto;max-height:70vh;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:var(--surface2);font-weight:600;color:var(--ink2);z-index:1}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--hover)}
+tr.click{cursor:pointer}
+tr.archived td{color:var(--ink3)}
+.tag{font-size:11.5px;border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--ink2)}
+/* Dialog */
+dialog{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;width:min(560px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog .dh{padding:16px 20px 4px;font-weight:650;font-size:16px}
+dialog .db{padding:10px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+dialog .db .full{grid-column:1/-1}
+dialog label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+dialog label.f input,dialog label.f select{border:1px solid var(--border);border-radius:7px;padding:6px 9px;background:var(--surface2);font-weight:400;color:var(--ink)}
+dialog label.c{display:flex;gap:8px;align-items:center;font-size:13px}
+dialog .df{padding:12px 20px 16px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--grid);margin-top:6px}
+dialog .help{font-weight:400;color:var(--ink3);font-size:11.5px}
+.welcome p{margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--surface);padding:9px 16px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none;z-index:100;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--bad);color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin-bottom:12px}
+.kv span:nth-child(odd){color:var(--ink2)}
+.kv{align-items:center}
+.setin{width:100%;max-width:360px;border:1px solid var(--border);border-radius:7px;padding:5px 9px;background:var(--surface2);font-size:13px}
+code{background:var(--hover);padding:1px 5px;border-radius:4px;font-size:12.5px}
+/* Phones */
+header.top{padding-top:max(10px, env(safe-area-inset-top))}
+.savebar{padding-bottom:max(12px, env(safe-area-inset-bottom))}
+#statusText{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){
+  header.top{gap:8px 10px;padding-left:12px;padding-right:12px}
+  header.top h1{font-size:15px}
+  header.top .spacer{display:none}
+  .pill{margin-left:auto;max-width:58vw}
+  nav.tabs{order:3;width:100%;overflow-x:auto}
+  nav.tabs button{padding:6px 6px;font-size:13px;flex:1;white-space:nowrap}
+  main{padding:12px 10px}
+  .weekbar .title,.datebar .title{font-size:17px;width:100%}
+  .summary{gap:12px 20px;padding:10px 14px}
+  .summary .v{font-size:16px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:10px 11px;min-height:0}
+  .kpi .big{font-size:22px}
+  .kpi .line{font-size:12px}
+  .kpi .foot{flex-wrap:wrap;font-size:12px}
+  .group{padding:12px 12px 4px}
+  .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  .field input[type=text],.field input[type=number],.field select,.field textarea,.setin{font-size:16px}   /* stops iPhone zooming in */
+  .opts button{min-width:32px;padding:6px 8px}
+  .savebar .muted{display:none}
+  .panel{padding:12px}
+  .filters .seg{overflow-x:auto;max-width:100%}
+  .filters .seg button{padding:5px 8px;font-size:12.5px}
+  dialog .db{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr;gap:2px}
+  .kv span:nth-child(odd){margin-top:6px}
+}
+@media (max-width:380px){ .kpis{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="appTitle">Daily Log 2027</h1>
+  <nav class="tabs" id="tabs">
+    <button data-view="dashboard" class="on">Dashboard</button>
+    <button data-view="entry">Daily entry</button>
+    <button data-view="metrics">Metrics</button>
+    <button data-view="data">Settings</button>
+  </nav>
+  <div class="spacer"></div>
+  <span class="pill" id="statusPill" title="Storage status"><span class="dot"></span><span id="statusText">Loading…</span></span>
+</header>
+
+<main>
+  <!-- DASHBOARD -->
+  <section class="view on" id="view-dashboard">
+    <div class="weekbar">
+      <span class="title" id="weekTitle">This week</span>
+      <button class="btn icon" id="weekPrev" title="Previous week">&#8249;</button>
+      <button class="btn icon" id="weekNext" title="Next week">&#8250;</button>
+      <button class="btn" id="weekToday">This week</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="goEntry">+ Log today</button>
+    </div>
+    <div class="card summary" id="summary"></div>
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card panel">
+      <div class="row-between" style="margin-bottom:10px">
+        <h2 style="margin:0">Trends</h2>
+        <span class="key" id="chartKey"></span>
+      </div>
+      <div class="filters">
+        <div class="seg" id="rangeSeg">
+          <button data-r="30">30 days</button><button data-r="90">90 days</button><button data-r="ytd" class="on">Year to date</button><button data-r="365">12 months</button><button data-r="all">All</button><button data-r="custom">Custom</button>
+        </div>
+        <span id="customRange" style="display:none"><input type="date" id="rangeFrom"> – <input type="date" id="rangeTo"></span>
+        <div class="seg" id="modeSeg">
+          <button data-m="both" class="on">Daily + 7-day</button><button data-m="daily">Daily</button><button data-m="roll">7-day</button><button data-m="weekly">Weekly</button>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="charts"></div>
+    </div>
+  </section>
+
+  <!-- ENTRY -->
+  <section class="view" id="view-entry">
+    <div class="datebar">
+      <span class="title" id="entryTitle">Today</span>
+      <button class="btn icon" id="dayPrev" title="Previous day">&#8249;</button>
+      <input type="date" id="entryDate">
+      <button class="btn icon" id="dayNext" title="Next day">&#8250;</button>
+      <button class="btn" id="dayToday">Today</button>
+      <span class="badge" id="entryBadge"></span>
+    </div>
+    <div class="entry-layout">
+      <div>
+        <form id="entryForm" autocomplete="off" onsubmit="return false"></form>
+        <div class="savebar">
+          <button class="btn primary" id="saveEntry">Save entry</button>
+          <button class="btn" id="revertEntry">Undo changes</button>
+          <span class="muted small">Ctrl+S saves · Leave anything blank you didn't track</span>
+          <span class="spacer"></span>
+          <button class="btn danger" id="deleteEntry">Delete this day</button>
+        </div>
+      </div>
+      <aside class="card recent">
+        <h3>Last 14 days</h3>
+        <ul id="recentList"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- METRICS -->
+  <section class="view" id="view-metrics">
+    <div class="card panel">
+      <div class="row-between" style="margin-bottom:12px">
+        <div>
+          <h2 style="margin:0 0 2px">Metrics</h2>
+          <div class="muted small">Each metric is a column in your spreadsheet. Add new ones any time. Earlier days just stay blank. Archive a metric to hide it without losing its data.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <label class="small muted"><input type="checkbox" id="showArchived"> Show archived</label>
+          <button class="btn primary" id="addMetric">+ Add metric</button>
+        </div>
+      </div>
+      <div class="tablewrap" style="max-height:none">
+        <table>
+          <thead><tr><th style="width:70px">Order</th><th>Name</th><th>Category</th><th>Type</th><th>Weekly figure</th><th>Better when</th><th>Dashboard</th><th>Streak</th><th></th></tr></thead>
+          <tbody id="metricRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA & SETTINGS -->
+  <section class="view" id="view-data">
+    <div class="grid2">
+      <div class="card panel">
+        <h2>Where your data lives</h2>
+        <div class="kv" id="storageInfo"></div>
+        <div class="kv">
+          <span>OneDrive folder</span><span><input id="odFolder" class="setin" placeholder="Daily Log 2027/Data"></span>
+          <span class="cidrow">App (client) ID</span><span class="cidrow"><input id="odClient" class="setin" placeholder="From your Microsoft app registration" autocomplete="off" spellcheck="false"></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" id="odBtn">Sign in to OneDrive…</button>
+          <button class="btn" id="connectBtn">Use a folder on this PC…</button>
+          <button class="btn" id="exportBtn">Download CSV copy</button>
+          <button class="btn" id="importBtn">Import CSV…</button>
+          <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+        </div>
+        <p class="muted small" style="margin:12px 0 0">The CSV has one row per day and one column per metric, so it opens directly in Excel. If you edit it in Excel, keep it as CSV, leave the <b>Date</b> column alone and close the file before you log here. A dated copy goes to the <code>backups</code> subfolder the first time you save each day. Import merges rows from any CSV with the same column names, such as your 2026 log exported to CSV.</p>
+      </div>
+      <div class="card panel">
+        <h2>Settings</h2>
+        <div class="kv">
+          <span>Week starts on</span>
+          <span><div class="seg" id="weekStartSeg"><button data-w="1">Monday</button><button data-w="0">Sunday</button></div></span>
+          <span>Theme</span>
+          <span><div class="seg" id="themeSeg"><button data-t="auto">Auto</button><button data-t="light">Light</button><button data-t="dark">Dark</button></div></span>
+        </div>
+      </div>
+    </div>
+    <div class="card panel">
+      <div class="row-between" style="margin-bottom:10px"><h2 style="margin:0">All entries</h2><span class="muted small">Click a row to edit that day</span></div>
+      <div class="tablewrap"><table id="dataTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<!-- Metric editor -->
+<dialog id="metricDlg">
+  <form method="dialog" id="metricForm">
+    <div class="dh" id="mdTitle">Add metric</div>
+    <div class="db">
+      <label class="f full">Name <span class="help">Used as the column header in your spreadsheet</span><input id="mdName" required maxlength="60"></label>
+      <label class="f">Category<input id="mdCat" list="catList" placeholder="e.g. Sleep"><datalist id="catList"></datalist></label>
+      <label class="f">Type
+        <select id="mdType">
+          <option value="number">Number</option>
+          <option value="duration">Duration (h:mm or m:ss)</option>
+          <option value="time">Clock time (e.g. wake-up)</option>
+          <option value="rating">Rating (1 to N)</option>
+          <option value="yesno">Yes / No</option>
+          <option value="choice">Choice from a list</option>
+          <option value="text">Short text</option>
+          <option value="note">Notes (long text)</option>
+        </select>
+      </label>
+      <label class="f" id="mdUnitWrap">Unit<input id="mdUnit" placeholder="e.g. lb, mi"></label>
+      <label class="f" id="mdDurWrap">Format
+        <select id="mdDurUnit"><option value="h:mm">hours:minutes</option><option value="m:ss">minutes:seconds</option></select>
+      </label>
+      <label class="f" id="mdMaxWrap">Scale top<input id="mdMax" type="number" min="2" max="10" value="5"></label>
+      <label class="f full" id="mdOptWrap">Options <span class="help">Comma-separated</span><input id="mdOptions" placeholder="R, W, I"></label>
+      <label class="f" id="mdAggWrap">Weekly figure
+        <select id="mdAgg"><option value="avg">Average per day</option><option value="sum">Total for the week</option></select>
+      </label>
+      <label class="f" id="mdDirWrap">Better when
+        <select id="mdDir"><option value="none">Neutral</option><option value="up">Higher</option><option value="down">Lower</option></select>
+      </label>
+      <label class="f" id="mdDecWrap">Decimals
+        <select id="mdDec"><option value="">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>
+      </label>
+      <label class="f" id="mdStreakWrap">Track a streak of
+        <select id="mdStreak"><option value="none">No streak</option><option value="positive">Days with a value (&gt;0 / Yes)</option><option value="zero">Days at zero (0 / No)</option></select>
+      </label>
+      <label class="f full">Hint on the entry form <span class="help">Optional</span><input id="mdHelp" maxlength="120"></label>
+      <label class="c full" id="mdPrefillWrap"><input type="checkbox" id="mdPrefill"> Start each new day with the last value entered</label>
+      <label class="c full"><input type="checkbox" id="mdDash"> Show a card on the dashboard</label>
+      <label class="c full"><input type="checkbox" id="mdArch"> Archived (hidden from entry form and dashboard, data kept)</label>
+    </div>
+    <div class="df">
+      <button type="button" class="btn danger" id="mdDelete" style="margin-right:auto">Delete</button>
+      <button type="button" class="btn" id="mdCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="mdSave">Save metric</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Welcome -->
+<dialog id="welcomeDlg">
+  <div class="dh">Welcome to your 2027 log</div>
+  <div class="db welcome" style="display:block">
+    <p>Choose where to keep your data. Every entry is saved to <code>DailyLog2027.csv</code>, which opens in Excel.</p>
+    <p><b>Sign in to OneDrive</b> to use the same log on your phone and PC. <b>Use a folder on this PC</b> saves straight to a folder, but works only in Edge or Chrome on a computer.</p>
+    <p class="muted small" id="welcomeNote"></p>
+  </div>
+  <div class="df">
+    <button class="btn" id="welcomeBrowser">Try it first</button>
+    <button class="btn" id="welcomeConnect">Use a folder on this PC…</button>
+    <button class="btn primary" id="welcomeOneDrive">Sign in to OneDrive…</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Config & defaults
+   ===================================================================== */
+/* ---- OneDrive sign-in (Microsoft identity platform, personal accounts) ----
+   Paste the "Application (client) ID" from your Microsoft app registration between the quotes,
+   or enter it on the Settings tab of each device instead. It is not a secret. */
+const MS_CLIENT_ID = '';
+const DEFAULT_OD_FOLDER = 'Daily Log 2027/Data';
+const MS_AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0';
+const MS_SCOPES = 'openid profile offline_access Files.ReadWrite';
+const MS_KEY = 'dailylog2027.ms';
+const PENDING_KEY = 'dailylog2027.pending';
+const FILE_BASE = 'DailyLog2027';
+const CSV_NAME = FILE_BASE + '.csv';
+const META_NAME = FILE_BASE + '-metrics.json';
+const CACHE_KEY = 'dailylog2027.cache';
+const UI_KEY = 'dailylog2027.ui';
+const NUMERIC = new Set(['number','duration','time','rating','yesno']);
+const TYPE_LABEL = {number:'Number',duration:'Duration',time:'Clock time',rating:'Rating',yesno:'Yes / No',choice:'Choice',text:'Short text',note:'Notes'};
+
+function mk(name, category, type, o = {}) {
+  return Object.assign({
+    id: 'm_' + name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
+    name, category, type, unit: type === 'duration' ? 'h:mm' : '', options: [], max: 5,
+    agg: 'avg', dir: 'none', decimals: '', dashboard: false, streak: 'none', archived: false, help: ''
+  }, o);
+}
+const DEFAULT_METRICS = [
+  mk('Wake-Up Location','Sleep','text',{dashboard:true, prefill:true}),
+  mk('Wake-up','Sleep','time',{dashboard:true}),
+  mk('Sleep','Sleep','duration',{dashboard:true, dir:'up'}),
+  mk('REM','Sleep','duration',{dir:'up'}),
+  mk('Deep','Sleep','duration',{dir:'up', dashboard:true}),
+  mk('Awake','Sleep','duration',{dir:'down'}),
+  mk('Sleep Stress','Sleep','number',{dir:'down', decimals:'0'}),
+  mk('Weight','Body','number',{unit:'lb', dashboard:true, decimals:'1'}),
+  mk('Drinks Yesterday','Body','number',{dashboard:true, dir:'down', decimals:'1'}),
+  mk('Coffee','Body','number',{decimals:'1'}),
+  mk('Run','Activity','number',{unit:'mi', agg:'sum', dashboard:true, dir:'up', streak:'positive', decimals:'1'}),
+  mk('Run Type','Activity','choice',{options:['R','W','I','WI','P','B']}),
+  mk('Plank','Activity','duration',{unit:'m:ss', agg:'sum', dir:'up'}),
+  mk('Squat','Activity','duration',{unit:'m:ss', agg:'sum', dir:'up'}),
+  mk('Push-ups','Activity','number',{agg:'sum', dir:'up', decimals:'0'}),
+  mk('Mood','Mind','rating',{max:5, dashboard:true, dir:'up'}),
+  mk('Disruptions','Mind','number',{dir:'down', streak:'zero', dashboard:true, decimals:'1'}),
+  mk('Relativity Yesterday','Mind','number',{decimals:'1'}),
+  mk('Social Resist','Habits','yesno',{streak:'positive', dashboard:true, dir:'up'}),
+  mk('Social Edge','Habits','yesno',{dir:'up'}),
+  mk('Morning Garden','Habits','yesno',{dir:'up', dashboard:true}),
+  mk('Notes','Notes','note'),
+];
+DEFAULT_METRICS.forEach((m, i) => m.color = i % 8);
+
+/* =====================================================================
+   State
+   ===================================================================== */
+const state = {
+  metrics: [], rows: {}, settings: { weekStart: 1 },
+  mode: 'none',          // 'folder' | 'browser' | 'none'
+  dir: null, granted: false, lastSaved: null,
+  ui: Object.assign({ view:'dashboard', range:'ytd', chartMode:'both', chartMetrics:null, theme:'auto', from:'', to:'' },
+                    JSON.parse(localStorage.getItem(UI_KEY) || '{}')),
+};
+let entryDate = todayISO();
+let refWeek = null;
+let dirty = false;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const saveUI = () => localStorage.setItem(UI_KEY, JSON.stringify(state.ui));
+const metricById = id => state.metrics.find(m => m.id === id);
+const active = () => state.metrics.filter(m => !m.archived);
+const colorOf = m => `var(--s${(m.color ?? 0) % 8 + 1})`;
+
+/* =====================================================================
+   Dates
+   ===================================================================== */
+function pad(n){ return String(n).padStart(2,'0'); }
+function iso(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function parseISO(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function addDays(s, n){ const d = parseISO(s); d.setDate(d.getDate()+n); return iso(d); }
+function todayISO(){ return iso(new Date()); }
+function daysBetween(a, b){ return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+function weekStartOf(s){ const d = parseISO(s); const back = (d.getDay() - state.settings.weekStart + 7) % 7; d.setDate(d.getDate() - back); return iso(d); }
+function fmtDate(s, o = { weekday:'short', day:'numeric', month:'short' }){ return parseISO(s).toLocaleDateString(undefined, o); }
+function minISO(a, b){ return a < b ? a : b; }
+function parseDateLoose(s){
+  s = String(s || '').trim(); let m;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return iso(new Date(+m[1], +m[2]-1, +m[3]));
+  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))) { let y = +m[3]; if (y < 100) y += 2000; return iso(new Date(y, +m[1]-1, +m[2])); }
+  const d = new Date(s); return isNaN(d) ? null : iso(d);
+}
+
+/* =====================================================================
+   Value parsing / formatting
+   ===================================================================== */
+function parseClock(str){
+  let s = String(str ?? '').trim().toLowerCase(); if (!s) return null;
+  if (!/^0?\.\d+$/.test(s)) s = s.replace(/[.;]/g, ':');   // 7.42 or 7;42 typed → 7:42 (an Excel day-fraction like 0.32 is left alone)
+  // Quick entry: digits only → 742 = 7:42, 1015 = 10:15, 7 = 7:00 (AM unless "p"/"pm" follows or hour ≥ 13)
+  const q = s.match(/^(\d{1,4})\s*(am|pm|a|p)?$/);
+  if (q) { const d = q[1]; s = (d.length <= 2 ? d + ':00' : d.slice(0, -2) + ':' + d.slice(-2)) + (q[2] ? ' ' + q[2] : ''); }
+  const m = s.match(/^(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*(am|pm|a|p)?$/);
+  if (!m) { const f = parseFloat(s); return (isFinite(f) && f >= 0 && f < 1 && /^[\d.]+$/.test(s)) ? Math.round(f * 1440) : null; }
+  let h = +m[1]; const mi = +(m[2] || 0); const ap = m[4];
+  if (!m[2] && !ap) return null;
+  if (ap) { if (ap[0] === 'p' && h < 12) h += 12; if (ap[0] === 'a' && h === 12) h = 0; }
+  return (h > 23 || mi > 59) ? null : h * 60 + mi;
+}
+function parseDur(str, unit){
+  const s = String(str ?? '').trim().replace(/;/g, ':'); if (!s) return null;
+  // Quick entry: digits only → 839 = 8:39, 1005 = 10:05; one or two digits = minutes (or seconds for m:ss), e.g. 9 = 0:09
+  if (/^\d{1,4}$/.test(s)) {
+    if (s.length <= 2) return +s;
+    const a = +s.slice(0, -2), b = +s.slice(-2); return b < 60 ? a * 60 + b : null;
+  }
+  if (s.includes(':')) {
+    const p = s.split(':').map(x => x.trim() === '' ? NaN : Number(x));
+    if (p.some(x => !isFinite(x) || x < 0)) return null;
+    if (p.length === 2) return p[0] * 60 + p[1];
+    if (p.length === 3) return unit === 'm:ss' ? p[0]*3600 + p[1]*60 + p[2] : p[0]*60 + p[1] + p[2]/60;
+    return null;
+  }
+  const f = Number(s); return isFinite(f) && f >= 0 ? f * 60 : null;
+}
+function parseYes(str){
+  const s = String(str ?? '').trim().toLowerCase(); if (!s) return null;
+  if (['1','y','yes','true','x','✓'].includes(s)) return 1;
+  if (['0','n','no','false'].includes(s)) return 0;
+  const f = Number(s); return isFinite(f) ? (f > 0 ? 1 : 0) : null;
+}
+function numVal(m, raw){
+  if (raw == null || raw === '') return null;
+  switch (m.type) {
+    case 'number': case 'rating': { const f = Number(String(raw).replace(/,/g,'')); return isFinite(f) ? f : null; }
+    case 'duration': return parseDur(raw, m.unit);
+    case 'time': return parseClock(raw);
+    case 'yesno': return parseYes(raw);
+    default: return null;
+  }
+}
+function fmtClock12(v){ const t = Math.round(v) % 1440; const h = Math.floor(t / 60); return `${h % 12 || 12}:${pad(t % 60)} ${h < 12 ? 'AM' : 'PM'}`; }
+function fmtHM(v){ const sign = v < 0 ? '-' : ''; const t = Math.round(Math.abs(v)); return `${sign}${Math.floor(t/60)}:${pad(t%60)}`; }
+function fmtNum(m, v){
+  let d = m.decimals === '' || m.decimals == null ? (Math.abs(v) >= 100 ? 1 : 2) : +m.decimals;
+  return v.toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: 0 });
+}
+/* kind: 'val' (a daily value or average) | 'rate' (yes/no share) */
+function fmtVal(m, v, kind = 'val'){
+  if (v == null || !isFinite(v)) return '–';
+  if (m.type === 'yesno') return Math.round(v * 100) + '%';
+  if (m.type === 'duration' || m.type === 'time') return fmtHM(v);
+  if (m.type === 'rating') return v.toLocaleString(undefined, { maximumFractionDigits: 1 });
+  return fmtNum(m, v);
+}
+function fmtDelta(m, d){
+  const sign = d > 0 ? '+' : d < 0 ? '−' : '±';
+  if (m.type === 'yesno') return sign + Math.abs(Math.round(d * 100)) + ' pts';
+  if (m.type === 'duration' || m.type === 'time') return sign + fmtHM(Math.abs(d));
+  return sign + fmtVal(m, Math.abs(d));
+}
+function unitLabel(m){ if (m.type === 'duration') return m.unit || 'h:mm'; if (m.type === 'rating') return `1–${m.max}`; if (m.type === 'number') return m.unit || ''; return ''; }
+/* normalize a value from the form for storage; returns {ok, value} */
+function normalize(m, raw){
+  const s = String(raw ?? '').trim(); if (s === '') return { ok:true, value:'' };
+  switch (m.type) {
+    case 'number': { const f = Number(s.replace(/,/g,'')); return isFinite(f) ? { ok:true, value:String(f) } : { ok:false }; }
+    case 'rating': { const f = Number(s); return isFinite(f) ? { ok:true, value:String(f) } : { ok:false }; }
+    case 'duration': { const v = parseDur(s, m.unit); return v == null ? { ok:false } : { ok:true, value: fmtHM(v) }; }
+    case 'time': { const v = parseClock(s); return v == null ? { ok:false } : { ok:true, value: fmtHM(v) }; }
+    case 'yesno': { const v = parseYes(s); return v == null ? { ok:false } : { ok:true, value: String(v) }; }
+    default: return { ok:true, value: s };
+  }
+}
+
+/* =====================================================================
+   CSV
+   ===================================================================== */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, '');
+  const out = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(f); out.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); out.push(row); }
+  return out.filter(r => r.some(x => x.trim() !== ''));
+}
+const csvCell = v => { v = String(v ?? ''); return /[",\r\n]/.test(v) || /^\s|\s$/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+function toCSV(){
+  const head = ['Date', ...state.metrics.map(m => m.name)];
+  const lines = [head.map(csvCell).join(',')];
+  Object.keys(state.rows).sort().forEach(d => {
+    const r = state.rows[d];
+    lines.push([d, ...state.metrics.map(m => r[m.id] ?? '')].map(csvCell).join(','));
+  });
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
+function guessType(vals){
+  const v = vals.filter(x => x.trim() !== '');
+  if (!v.length) return 'number';
+  if (v.every(x => /^\d+:\d{2}(:\d{2})?$/.test(x.trim()))) return 'duration';
+  if (v.every(x => isFinite(Number(x.replace(/,/g,''))))) return 'number';
+  const distinct = new Set(v.map(x => x.trim()));
+  if (v.some(x => x.length > 40)) return 'note';
+  return distinct.size <= 8 && v.length >= distinct.size * 2 ? 'choice' : 'text';
+}
+/* Parse CSV text into {date: {metricId: raw}}, creating metrics for unknown columns. */
+function rowsFromCSV(text){
+  const t = parseCSV(text); const res = { rows:{}, added:[], skipped:0 };
+  if (!t.length) return res;
+  const head = t[0].map(h => h.trim());
+  let dateCol = head.findIndex(h => h.toLowerCase() === 'date'); if (dateCol < 0) dateCol = 0;
+  const colMetric = head.map((h, ci) => {
+    if (ci === dateCol || !h) return null;
+    let m = state.metrics.find(x => x.name.toLowerCase() === h.toLowerCase());
+    if (!m) {
+      const type = guessType(t.slice(1).map(r => r[ci] || ''));
+      m = mk(h, 'Other', type, { id: newId(), color: nextColor() });
+      if (type === 'choice') m.options = [...new Set(t.slice(1).map(r => (r[ci]||'').trim()).filter(Boolean))];
+      state.metrics.push(m); res.added.push(h);
+    }
+    return m;
+  });
+  for (const r of t.slice(1)) {
+    const d = parseDateLoose(r[dateCol]); if (!d) { res.skipped++; continue; }
+    const obj = res.rows[d] || {};
+    colMetric.forEach((m, ci) => { if (m) { const v = (r[ci] ?? '').trim(); if (v !== '') obj[m.id] = v; } });
+    if (Object.keys(obj).length) res.rows[d] = obj;
+  }
+  return res;
+}
+function newId(){ return 'm_' + Math.random().toString(36).slice(2, 9); }
+function nextColor(){
+  const used = state.metrics.filter(m => !m.archived).map(m => m.color);
+  for (let i = 0; i < 8; i++) if (!used.includes(i)) return i;
+  return state.metrics.length % 8;
+}
+function metaJSON(){ return JSON.stringify({ app:'Daily Log', version:1, settings: state.settings, metrics: state.metrics }, null, 2); }
+
+/* =====================================================================
+   Storage: folder (File System Access API) + browser cache
+   ===================================================================== */
+const idb = {
+  db: null,
+  open(){ return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open('dailylog2027', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async get(k){ const db = await this.open(); return new Promise(res => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(undefined); }); },
+  async set(k, v){ const db = await this.open(); return new Promise(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = res; }); },
+  async del(k){ const db = await this.open(); return new Promise(res => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = res; tx.onerror = res; }); },
+};
+const fsSupported = 'showDirectoryPicker' in window;
+
+function writeCache(){
+  localStorage.setItem(CACHE_KEY, JSON.stringify({ metrics: state.metrics, rows: state.rows, settings: state.settings, mode: state.mode, savedAt: Date.now() }));
+}
+function readCache(){ try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch { return null; } }
+
+const isFileMode = () => state.mode === 'folder' || state.mode === 'onedrive';
+const odFolder = () => (state.ui.odFolder || DEFAULT_OD_FOLDER).replace(/^\/+|\/+$/g, '');
+
+/* ---------- OneDrive via Microsoft Graph (OAuth 2 auth-code + PKCE, no library) ---------- */
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const randStr = n => b64url(crypto.getRandomValues(new Uint8Array(n)));
+const msClientId = () => (state.ui.msClientId || MS_CLIENT_ID || '').trim();
+const msRedirect = () => location.origin + location.pathname.replace(/index\.html$/, '');
+function msTokens(){ try { return JSON.parse(localStorage.getItem(MS_KEY) || 'null'); } catch { return null; } }
+function msSave(t){ if (t) localStorage.setItem(MS_KEY, JSON.stringify(t)); else localStorage.removeItem(MS_KEY); }
+async function odAuthUrl(silent){
+  const verifier = randStr(48), st = randStr(16);
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  sessionStorage.setItem('dailylog2027.pkce', JSON.stringify({ verifier, st, silent: !!silent, view: state.ui.view, date: entryDate }));
+  const p = new URLSearchParams({ client_id: msClientId(), response_type: 'code', redirect_uri: msRedirect(), scope: MS_SCOPES,
+    code_challenge: challenge, code_challenge_method: 'S256', state: st, response_mode: 'query' });
+  if (silent) p.set('prompt', 'none');
+  const t = msTokens(); if (t?.hint) p.set('login_hint', t.hint);
+  return `${MS_AUTH}/authorize?${p}`;
+}
+async function odSignIn(silent){
+  if (!msClientId()) { toast('First add your Microsoft app (client) ID under Settings.', true); showView('data'); return false; }
+  if (!/^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.href) || !window.crypto?.subtle) { toast('OneDrive sign-in only works when the page is opened from its https:// web address.', true); return false; }
+  if (!silent) toast('Opening Microsoft sign-in…');
+  location.assign(await odAuthUrl(silent));
+  return new Promise(() => {});          // the page is navigating away
+}
+function jwtClaims(t){ try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return {}; } }
+async function msTokenRequest(body){
+  const r = await fetch(`${MS_AUTH}/token`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(Object.assign({ client_id: msClientId(), scope: MS_SCOPES }, body)) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description ? j.error_description.split('\r')[0] : (j.error || 'HTTP ' + r.status));
+  const old = msTokens() || {}, now = Date.now(), c = j.id_token ? jwtClaims(j.id_token) : {};
+  const t = { access: j.access_token, exp: now + (j.expires_in || 3600) * 1000, refresh: j.refresh_token || old.refresh,
+    // refresh tokens for browser apps last 24 h from the original sign-in, even when rotated
+    rexp: body.grant_type === 'authorization_code' ? now + 23.5 * 3600e3 : old.rexp,
+    hint: c.preferred_username || c.email || old.hint, name: c.name || old.name };
+  msSave(t); return t;
+}
+async function odHandleRedirect(){
+  const p = new URLSearchParams(location.search);
+  if (!p.has('code') && !p.has('error')) return null;
+  const saved = JSON.parse(sessionStorage.getItem('dailylog2027.pkce') || 'null'); sessionStorage.removeItem('dailylog2027.pkce');
+  history.replaceState(null, '', msRedirect());
+  if (saved?.view) state.ui.view = saved.view;
+  if (saved?.date) entryDate = saved.date;
+  if (p.get('error')) return { ok: false, silent: !!saved?.silent, error: p.get('error'), desc: (p.get('error_description') || '').split('\r')[0] };
+  if (!saved || saved.st !== p.get('state')) return { ok: false, error: 'state_mismatch', desc: 'Sign-in response did not match. Please try again.' };
+  try { await msTokenRequest({ grant_type: 'authorization_code', code: p.get('code'), redirect_uri: msRedirect(), code_verifier: saved.verifier }); return { ok: true }; }
+  catch (e) { return { ok: false, error: 'token', desc: e.message }; }
+}
+async function odToken(){
+  const t = msTokens(); if (!t || !msClientId()) return null;
+  if (t.access && t.exp - Date.now() > 120000) return t.access;
+  if (t.refresh && (!t.rexp || t.rexp > Date.now())) { try { return (await msTokenRequest({ grant_type: 'refresh_token', refresh_token: t.refresh })).access; } catch {} }
+  return null;
+}
+function odPath(name){ return '/' + [...odFolder().split('/'), ...name.split('/')].filter(Boolean).map(encodeURIComponent).join('/'); }
+const odEtags = {};
+async function graph(method, path, opts = {}){
+  const tok = await odToken();
+  if (!tok) { const e = new Error('Not signed in to OneDrive'); e.name = 'AuthError'; throw e; }
+  return fetch('https://graph.microsoft.com/v1.0' + path, { method, body: opts.body, cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + tok }, opts.headers || {}) });
+}
+async function odRead(name){
+  const r = await graph('GET', `/me/drive/root:${odPath(name)}`);
+  if (r.status === 404) { delete odEtags[name]; return null; }
+  if (!r.ok) throw new Error(`OneDrive said ${r.status} reading ${name}`);
+  const item = await r.json(); odEtags[name] = item.eTag;
+  const dl = item['@microsoft.graph.downloadUrl'];
+  const c = dl ? await fetch(dl, { cache: 'no-store' }) : await graph('GET', `/me/drive/items/${item.id}/content`);
+  if (!c.ok) throw new Error(`OneDrive said ${c.status} downloading ${name}`);
+  return await c.text();
+}
+async function odWrite(name, text){
+  const headers = { 'Content-Type': 'text/plain; charset=utf-8' };
+  if (odEtags[name]) headers['If-Match'] = odEtags[name];    // refuse to overwrite a newer copy from another device
+  const r = await graph('PUT', `/me/drive/root:${odPath(name)}:/content`, { body: text, headers });
+  if (r.status === 412) { const e = new Error('The file was changed on another device'); e.name = 'Conflict'; throw e; }
+  if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error?.message || `OneDrive said ${r.status} saving ${name}`); }
+  odEtags[name] = (await r.json()).eTag;
+}
+function odSignOut(){ msSave(null); state.mode = 'browser'; state.granted = false; writeCache(); toast('Signed out of OneDrive. Your entries stay on this device until you sign in again.'); renderAll(); }
+
+async function readFile(name){
+  if (state.mode === 'onedrive') return odRead(name);
+  try { const fh = await state.dir.getFileHandle(name); return await (await fh.getFile()).text(); }
+  catch (e) { if (e.name === 'NotFoundError') return null; throw e; }
+}
+async function writeFile(name, text, sub){
+  if (state.mode === 'onedrive') return odWrite(sub ? sub + '/' + name : name, text);
+  let d = state.dir; if (sub) d = await d.getDirectoryHandle(sub, { create:true });
+  const fh = await d.getFileHandle(name, { create:true });
+  const w = await fh.createWritable(); await w.write(text); await w.close();
+}
+async function ensurePermission(interactive){
+  if (state.mode === 'onedrive') {
+    if (await odToken()) return state.granted = true;
+    state.granted = false; if (interactive) await odSignIn(false); return false;
+  }
+  if (!state.dir) return false;
+  const o = { mode:'readwrite' };
+  try {
+    if (await state.dir.queryPermission(o) === 'granted') return state.granted = true;
+    if (!interactive) return state.granted = false;
+    return state.granted = (await state.dir.requestPermission(o)) === 'granted';
+  } catch { return state.granted = false; }
+}
+async function connectFolder(){
+  if (!fsSupported) { toast('Saving to a folder needs Microsoft Edge or Google Chrome. Using browser storage instead.', true); return; }
+  try {
+    const h = await window.showDirectoryPicker({ id:'dailylog2027', mode:'readwrite', startIn:'documents' });
+    state.dir = h; await idb.set('dir', h); state.mode = 'folder'; state.granted = true;
+    await loadFromFolder(true); toast('Connected to folder “' + h.name + '”');
+  } catch (e) { if (e.name !== 'AbortError') toast('Could not connect: ' + e.message, true); }
+  renderAll();
+}
+/* Load metrics + rows from the folder. If files are missing, seed them from what we have. */
+async function loadFromFolder(seedFromCache){
+  const metaText = await readFile(META_NAME);
+  const csvText = await readFile(CSV_NAME);
+  if (metaText) { try { const j = JSON.parse(metaText); if (Array.isArray(j.metrics) && j.metrics.length) state.metrics = j.metrics; if (j.settings) Object.assign(state.settings, j.settings); } catch { toast(META_NAME + ' could not be read. Using the current metric list.', true); } }
+  let added = [];
+  if (csvText != null) {
+    const res = rowsFromCSV(csvText); state.rows = res.rows; added = res.added;
+    if (added.length) toast('New columns found in the CSV were added as metrics: ' + added.join(', '));
+  } else if (!seedFromCache) state.rows = {};
+  if (csvText == null || !metaText || added.length) await writeAll(null);
+  writeCache();
+}
+
+/* Re-read the CSV just before writing so edits made in Excel are not overwritten. */
+async function refreshFromFile(){
+  const csvText = await readFile(CSV_NAME);
+  if (csvText != null) { const res = rowsFromCSV(csvText); state.rows = res.rows; }
+  return csvText;
+}
+async function writeAll(prevCsv){
+  if (!isFileMode()) return;
+  const today = todayISO();
+  if (prevCsv && localStorage.getItem('dailylog2027.lastBackup') !== today) {
+    try { await writeFile(`${FILE_BASE}-${today}.csv`, prevCsv, 'backups'); localStorage.setItem('dailylog2027.lastBackup', today); } catch {}
+  }
+  await writeFile(CSV_NAME, toCSV());
+  await writeFile(META_NAME, metaJSON());
+  state.lastSaved = new Date();
+}
+/* Every change goes through here: sync → apply → write. Serialized. */
+let chain = Promise.resolve();
+function mutate(fn){
+  const run = async () => {
+    if (isFileMode()) {
+      const od = state.mode === 'onedrive';
+      if (!(await ensurePermission(true))) { toast(od ? 'Not signed in to OneDrive, so nothing was saved. Tap the status pill to sign in.' : 'Folder access was not granted, so nothing was saved. Click the status pill to reconnect.', true); renderStatus(); return false; }
+      for (let attempt = 1; ; attempt++) {
+        let prev;
+        try { prev = await refreshFromFile(); } catch (e) { toast('Could not read ' + CSV_NAME + ': ' + e.message, true); renderStatus(); return false; }
+        const snapshot = JSON.stringify({ r: state.rows, m: state.metrics });
+        fn();
+        try { await writeAll(prev); break; }
+        catch (e) {
+          const s = JSON.parse(snapshot); state.rows = s.r; state.metrics = s.m;
+          if (e.name === 'Conflict' && attempt < 3) continue;     // another device saved in between: re-read and re-apply
+          toast(od ? `Couldn't save to OneDrive: ${e.message}` : `Couldn't save. Is ${CSV_NAME} open in Excel? Close it and try again. (${e.name})`, true);
+          renderStatus(); return false;
+        }
+      }
+    } else { fn(); state.lastSaved = new Date(); }
+    writeCache(); renderStatus(); return true;
+  };
+  const p = chain.then(run, run); chain = p.catch(() => {}); return p;
+}
+
+/* =====================================================================
+   Stats
+   ===================================================================== */
+function seriesIn(m, from, to){
+  const out = [];
+  for (const d of Object.keys(state.rows)) { if (d < from || d > to) continue; const v = numVal(m, state.rows[d][m.id]); if (v != null) out.push(v); }
+  return out;
+}
+function textIn(m, from, to){
+  const out = [];
+  for (const d of Object.keys(state.rows)) { if (d < from || d > to) continue; const v = state.rows[d][m.id]; if (v != null && String(v).trim() !== '') out.push(String(v).trim()); }
+  return out;
+}
+const sum = a => a.reduce((s, x) => s + x, 0);
+const mean = a => a.length ? sum(a) / a.length : null;
+function modeOf(a){ const c = {}; a.forEach(x => c[x] = (c[x] || 0) + 1); let best = null; for (const k in c) if (!best || c[k] > c[best]) best = k; return best ? { v: best, n: c[best] } : null; }
+function hasVal(m, d){ const r = state.rows[d]; return r && r[m.id] != null && r[m.id] !== ''; }
+function streakOk(m, d){ const v = numVal(m, state.rows[d]?.[m.id]); if (v == null) return false; return m.streak === 'zero' ? v === 0 : v > 0; }
+function currentStreak(m, ref){
+  let d = ref; if (!hasVal(m, d)) d = addDays(d, -1);
+  let n = 0; while (streakOk(m, d) && n < 5000) { n++; d = addDays(d, -1); } return n;
+}
+function bestStreak(m, from, to){
+  let best = 0, cur = 0;
+  for (let d = from; d <= to; d = addDays(d, 1)) { if (streakOk(m, d)) { cur++; best = Math.max(best, cur); } else cur = 0; }
+  return best;
+}
+/* Figure for one window, per metric kind. Returns {v, label} where v is comparable. */
+function windowFigure(m, from, to, days){
+  if (m.type === 'yesno') { const s = seriesIn(m, from, to); return { v: s.length ? mean(s) : null, n: s.length, yes: sum(s) }; }
+  const s = seriesIn(m, from, to);
+  if (m.agg === 'sum') return { v: s.length ? sum(s) : (days ? 0 : null), n: s.length };
+  return { v: mean(s), n: s.length };
+}
+
+/* =====================================================================
+   Rendering: shell
+   ===================================================================== */
+function showView(v){
+  if (state.ui.view === 'entry' && v !== 'entry' && dirty && !confirm('You have unsaved changes on this entry. Leave without saving?')) return;
+  if (v !== 'entry') dirty = false;
+  if (state.ui.view !== v) window.scrollTo(0, 0);
+  state.ui.view = v; saveUI();
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $$('section.view').forEach(s => s.classList.toggle('on', s.id === 'view-' + v));
+  if (v === 'dashboard') renderDashboard();
+  if (v === 'entry') renderEntry();
+  if (v === 'metrics') renderMetrics();
+  if (v === 'data') renderData();
+}
+function renderAll(){ renderStatus(); showView(state.ui.view); }
+function renderStatus(){
+  const pill = $('#statusPill'), t = $('#statusText');
+  pill.className = 'pill';
+  const when = state.lastSaved ? ' · saved ' + state.lastSaved.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) : '';
+  if (state.mode === 'onedrive' && state.granted) { pill.classList.add('ok'); t.textContent = `OneDrive · ${CSV_NAME}${when}`; pill.title = `Saved to OneDrive: ${odFolder()}/${CSV_NAME}`; }
+  else if (state.mode === 'onedrive') { pill.classList.add('warn'); t.textContent = 'Tap to sign in to OneDrive'; pill.title = 'Sign in again to load and save your log.'; }
+  else if (state.mode === 'folder' && state.granted) { pill.classList.add('ok'); t.textContent = `${state.dir.name}/${CSV_NAME}${when}`; pill.title = 'Data is saved to this file. Click to manage storage.'; }
+  else if (state.mode === 'folder') { pill.classList.add('warn'); t.textContent = 'Click to reconnect data folder'; pill.title = 'The browser needs your OK to open ' + CSV_NAME + ' again this session.'; }
+  else if (state.mode === 'browser') { pill.classList.add('warn'); t.textContent = 'Browser storage only. Connect a folder'; pill.title = 'Data is only in this browser. Connect a folder to save it to a CSV file.'; }
+  else t.textContent = 'Not set up';
+}
+function applyTheme(){
+  const t = state.ui.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  $$('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+}
+let toastTimer;
+function toast(msg, err){ const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (err ? ' err' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.className = 'toast', err ? 6500 : 2800); }
+
+/* =====================================================================
+   Dashboard
+   ===================================================================== */
+function renderDashboard(){
+  const today = todayISO();
+  if (!refWeek) refWeek = weekStartOf(today);
+  const curWeek = weekStartOf(today);
+  const isCur = refWeek === curWeek;
+  const wFrom = refWeek, wTo = minISO(addDays(refWeek, 6), today < refWeek ? addDays(refWeek, 6) : (isCur ? today : addDays(refWeek, 6)));
+  const pFrom = addDays(refWeek, -7), pTo = addDays(refWeek, -1);
+  const yFrom = wTo.slice(0, 4) + '-01-01', yTo = wTo;
+  const thisLbl = isCur ? 'This week' : 'Week of ' + fmtDate(refWeek, { day:'numeric', month:'short' });
+  const prevLbl = isCur ? 'Last week' : 'Prior week';
+  $('#weekTitle').textContent = `${thisLbl} · ${fmtDate(wFrom, { day:'numeric', month:'short' })} – ${fmtDate(addDays(refWeek, 6), { day:'numeric', month:'short', year:'numeric' })}`;
+  $('#weekNext').disabled = isCur;
+  $('#weekToday').style.visibility = isCur ? 'hidden' : 'visible';
+
+  const logged = (f, t) => Object.keys(state.rows).filter(d => d >= f && d <= t).length;
+  const wDays = daysBetween(wFrom, wTo) + 1, yDays = daysBetween(yFrom, yTo) + 1;
+  const todayDone = !!state.rows[today];
+  $('#summary').innerHTML = `
+    <div><div class="k">Days logged · ${esc(thisLbl.toLowerCase())}</div><div class="v">${logged(wFrom, wTo)} / ${wDays}</div></div>
+    <div><div class="k">Days logged · ${esc(prevLbl.toLowerCase())}</div><div class="v">${logged(pFrom, pTo)} / 7</div></div>
+    <div><div class="k">Days logged · ${yFrom.slice(0,4)} to date</div><div class="v">${logged(yFrom, yTo)} / ${yDays}</div></div>
+    <div><div class="k">Today</div><div class="v" style="color:${todayDone ? 'var(--good)' : 'var(--warn)'}">${todayDone ? '✓ Logged' : '○ Not logged yet'}</div></div>`;
+
+  const cards = active().filter(m => m.dashboard);
+  if (!cards.length) { $('#kpis').innerHTML = `<div class="card empty" style="grid-column:1/-1">No dashboard cards yet. Tick “Show a card on the dashboard” on a metric in the Metrics tab.</div>`; }
+  else $('#kpis').innerHTML = cards.map(m => kpiCard(m, { wFrom, wTo, pFrom, pTo, yFrom, yTo, wDays, yDays, thisLbl, prevLbl, isCur })).join('');
+  renderChartControls(); renderCharts();
+}
+function kpiCard(m, w){
+  const head = `<div class="name"><span class="sw" style="background:${colorOf(m)}"></span>${esc(m.name)} ${unitLabel(m) && m.type === 'number' ? `<span class="unit">${esc(unitLabel(m))}</span>` : ''}</div>`;
+  if (!NUMERIC.has(m.type)) {
+    const tw = textIn(m, w.wFrom, w.wTo), tp = textIn(m, w.pFrom, w.pTo), ty = textIn(m, w.yFrom, w.yTo);
+    const mw = modeOf(tw), mp = modeOf(tp), my = modeOf(ty);
+    const distinct = new Set(ty).size;
+    return `<div class="card kpi">${head}
+      <div class="big" style="font-size:21px">${mw ? esc(mw.v) : '–'}</div>
+      <div class="cap">${w.thisLbl.toLowerCase()} · most common${mw ? ` (${mw.n} of ${tw.length})` : ''}</div>
+      <div class="line"><span>${esc(w.prevLbl)}</span><b>${mp ? esc(mp.v) : '–'}</b></div>
+      <div class="line"><span>Year to date</span><b>${my ? `${esc(my.v)} ${Math.round(my.n / ty.length * 100)}%` : '–'}</b></div>
+      <div class="foot"><span class="streak">${ty.length ? `<b>${distinct}</b> different value${distinct === 1 ? '' : 's'} this year` : ''}</span></div></div>`;
+  }
+  const cur = windowFigure(m, w.wFrom, w.wTo, w.wDays), prev = windowFigure(m, w.pFrom, w.pTo, 7);
+  let big, cap, prevTxt, ytdLbl, ytdTxt, extra = '';
+  if (m.type === 'yesno') {
+    big = cur.n ? `${cur.yes}<span style="font-size:16px;color:var(--ink2);font-weight:500"> / ${cur.n} days</span>` : '–';
+    cap = `${w.thisLbl.toLowerCase()} · days marked Yes`;
+    prevTxt = prev.n ? `${prev.yes} / ${prev.n} days` : '–';
+    const y = seriesIn(m, w.yFrom, w.yTo); ytdLbl = 'Year to date'; ytdTxt = y.length ? `${Math.round(mean(y) * 100)}% of days` : '–';
+  } else if (m.agg === 'sum') {
+    const s = seriesIn(m, w.yFrom, w.yTo); const tot = sum(s); const weeks = w.yDays / 7;
+    big = fmtVal(m, cur.v); cap = `${w.thisLbl.toLowerCase()} · total${w.isCur ? ' so far' : ''}`;
+    prevTxt = fmtVal(m, prev.v); ytdLbl = 'YTD weekly avg'; ytdTxt = s.length ? fmtVal(m, tot / weeks) : '–';
+    extra = `<div class="line"><span>YTD total</span><b>${s.length ? fmtVal(m, tot) : '–'}</b></div>`;
+  } else {
+    const y = seriesIn(m, w.yFrom, w.yTo);
+    big = fmtVal(m, cur.v); cap = `${w.thisLbl.toLowerCase()} · daily average`;
+    prevTxt = fmtVal(m, prev.v); ytdLbl = 'YTD average'; ytdTxt = fmtVal(m, mean(y));
+  }
+  let delta = '';
+  if (cur.v != null && prev.v != null && cur.n && prev.n) {
+    const d = cur.v - prev.v; const eps = m.type === 'yesno' ? 0.005 : 1e-9;
+    const cls = Math.abs(d) < eps || m.dir === 'none' ? 'flat' : ((d > 0) === (m.dir === 'up') ? 'good' : 'bad');
+    const arrow = Math.abs(d) < eps ? '■' : d > 0 ? '▲' : '▼';
+    delta = `<span class="delta ${cls}" title="Compared with ${esc(w.prevLbl.toLowerCase())}">${arrow} ${fmtDelta(m, d)}</span>`;
+  }
+  let streak = '';
+  if (m.streak && m.streak !== 'none') {
+    const ref = w.wTo; const c = currentStreak(m, ref); const b = Math.max(c, bestStreak(m, w.yFrom, w.yTo));
+    streak = `<span class="streak" title="${m.streak === 'zero' ? 'Consecutive days at zero / No' : 'Consecutive days with a value / Yes'}">Streak <b>${c}</b> · best <b>${b}</b></span>`;
+  }
+  return `<div class="card kpi">${head}
+    <div class="big">${big}</div><div class="cap">${cap}</div>
+    <div class="line"><span>${esc(w.prevLbl)}</span><b>${prevTxt}</b></div>
+    <div class="line"><span>${ytdLbl}</span><b>${ytdTxt}</b></div>${extra}
+    <div class="foot">${delta || '<span></span>'}${streak}</div></div>`;
+}
+
+/* ---------- Trends chart (small multiples, one metric per panel, shared x) ---------- */
+function chartable(){ return active().filter(m => NUMERIC.has(m.type)); }
+function renderChartControls(){
+  const list = chartable();
+  if (!state.ui.chartMetrics) state.ui.chartMetrics = list.filter(m => m.dashboard).slice(0, 3).map(m => m.id);
+  state.ui.chartMetrics = state.ui.chartMetrics.filter(id => list.some(m => m.id === id));
+  $('#chips').innerHTML = list.map(m => `<button class="chip ${state.ui.chartMetrics.includes(m.id) ? 'on' : ''}" data-id="${m.id}" aria-pressed="${state.ui.chartMetrics.includes(m.id)}"><span class="sw" style="background:${colorOf(m)}"></span>${esc(m.name)}</button>`).join('');
+  $$('#rangeSeg button').forEach(b => b.classList.toggle('on', b.dataset.r === state.ui.range));
+  $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === state.ui.chartMode));
+  $('#customRange').style.display = state.ui.range === 'custom' ? '' : 'none';
+  const mode = state.ui.chartMode;
+  const dot = '<svg width="10" height="10"><circle cx="5" cy="5" r="3" fill="var(--ink2)" opacity=".5"/></svg>';
+  const ln = '<svg width="18" height="10"><path d="M1 5H17" stroke="var(--ink2)" stroke-width="2" stroke-linecap="round"/></svg>';
+  const wk = '<svg width="20" height="10"><path d="M2 7L10 3L18 6" stroke="var(--ink2)" stroke-width="2" fill="none"/><circle cx="10" cy="3" r="2.5" fill="var(--ink2)"/></svg>';
+  $('#chartKey').innerHTML = mode === 'weekly' ? `<span>${wk} Weekly average (or total)</span>` :
+    [mode !== 'roll' ? `<span>${dot} Daily value</span>` : '', mode !== 'daily' ? `<span>${ln} 7-day average (or total)</span>` : ''].join('');
+}
+function chartRange(){
+  const today = todayISO(); const dates = Object.keys(state.rows).sort();
+  const r = state.ui.range;
+  if (r === '30') return [addDays(today, -29), today];
+  if (r === '90') return [addDays(today, -89), today];
+  if (r === '365') return [addDays(today, -364), today];
+  if (r === 'ytd') return [today.slice(0, 4) + '-01-01', today];
+  if (r === 'all') return [dates[0] || addDays(today, -29), dates.length && dates[dates.length-1] > today ? dates[dates.length-1] : today];
+  const f = state.ui.from || addDays(today, -29), t = state.ui.to || today; return f <= t ? [f, t] : [t, f];
+}
+function niceStep(span, target, timeLike){
+  if (timeLike) { const steps = [1,2,5,10,15,20,30,60,120,180,240,360,720,1440]; return steps.find(s => span / s <= target) || 1440; }
+  const raw = span / target; const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); const n = raw / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+}
+let chartPanels = [];
+function buildSeries(m, days){
+  const daily = days.map(d => numVal(m, state.rows[d]?.[m.id]));
+  const isSum = m.agg === 'sum' && m.type !== 'yesno';
+  const roll = daily.map((_, i) => {
+    const w = daily.slice(Math.max(0, i - 6), i + 1).filter(v => v != null);
+    if (!w.length) return null; return isSum ? sum(w) : mean(w);
+  });
+  return { daily, roll, isSum };
+}
+function renderCharts(){
+  const host = $('#charts');
+  const ms = state.ui.chartMetrics.map(metricById).filter(Boolean);
+  if (!ms.length) { host.innerHTML = '<div class="empty">Pick one or more metrics above to chart them.</div>'; chartPanels = []; return; }
+  const [from, to] = chartRange();
+  const days = []; for (let d = from; d <= to && days.length < 4000; d = addDays(d, 1)) days.push(d);
+  const weekly = state.ui.chartMode === 'weekly';
+  let xs = days;
+  if (weekly) { xs = []; for (let w = weekStartOf(from); w <= to; w = addDays(w, 7)) xs.push(w); }
+  const W = Math.max(320, host.clientWidth || 800);
+  chartPanels = ms.map(m => {
+    let pts, roll = null, daily = null;
+    const s = buildSeries(m, days);
+    if (weekly) {
+      pts = xs.map(w => { const e = addDays(w, 6); const v = seriesIn(m, w, e); if (!v.length) return null; return (m.agg === 'sum' && m.type !== 'yesno') ? sum(v) : mean(v); });
+    } else { daily = state.ui.chartMode !== 'roll' ? s.daily : null; roll = state.ui.chartMode !== 'daily' ? s.roll : null; }
+    return { m, xs, weekly, pts, daily, roll, fullDaily: s.daily, fullRoll: s.roll, isSum: s.isSum };
+  });
+  host.innerHTML = chartPanels.map((p, i) => `<div class="cpanel" data-i="${i}"><div class="ch"><span class="sw" style="background:${colorOf(p.m)}"></span><span class="nm">${esc(p.m.name)}</span><span class="muted small">${esc(unitLabel(p.m))}</span><span class="ro" id="ro${i}"></span></div>${panelSVG(p, W, i === chartPanels.length - 1)}</div>`).join('');
+  chartPanels.forEach((p, i) => setReadout(i, null));
+  host.querySelectorAll('.hit').forEach(r => {
+    r.addEventListener('pointermove', e => { const box = r.getBoundingClientRect(); const p = chartPanels[0]; const n = p.xs.length; const x = (e.clientX - box.left) / box.width * p.pw; const idx = n <= 1 ? 0 : Math.max(0, Math.min(n - 1, Math.round(x / p.pw * (n - 1)))); hover(idx); });
+    r.addEventListener('pointerleave', () => hover(null));
+  });
+}
+function panelSVG(p, W, last){
+  const m = p.m, H = 150, ml = 50, mr = 14, mt = 10, mb = 24;
+  const pw = W - ml - mr, ph = H - mt - mb, n = p.xs.length;
+  p.pw = pw; p.ml = ml;
+  const vals = [...(p.pts || []), ...(p.daily || []), ...(p.roll || [])].filter(v => v != null);
+  const timeLike = m.type === 'duration' || m.type === 'time';
+  let y0, y1, step;
+  if (m.type === 'yesno') { y0 = 0; y1 = 1; step = 0.25; }
+  else if (!vals.length) { y0 = 0; y1 = 1; step = 0.5; }
+  else {
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (m.type === 'rating') { lo = Math.min(lo, 1); hi = Math.max(hi, m.max || 5); }
+    if (p.isSum || (m.type === 'number' && lo >= 0 && (hi - lo) / (hi || 1) > 0.5)) lo = Math.min(0, lo);
+    if (lo === hi) { const pad = timeLike ? 30 : Math.abs(lo) * 0.1 || 1; lo -= pad; hi += pad; }
+    step = niceStep(hi - lo, 4, timeLike);
+    y0 = Math.floor(lo / step) * step; y1 = Math.ceil(hi / step) * step; if (y1 === y0) y1 = y0 + step;
+  }
+  const X = i => ml + (n <= 1 ? pw / 2 : i * pw / (n - 1));
+  const Y = v => mt + ph - (v - y0) / (y1 - y0) * ph;
+  p.X = X; p.Y = Y; p.mt = mt; p.ph = ph;
+  let g = '';
+  for (let v = y0; v <= y1 + step / 1000; v += step) {
+    const y = Y(v).toFixed(1);
+    g += `<line x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`;
+    g += `<text x="${ml - 7}" y="${+y + 3.5}" text-anchor="end">${m.type === 'yesno' ? Math.round(v * 100) + '%' : timeLike ? fmtHM(v) : (+v.toFixed(4)).toLocaleString()}</text>`;
+  }
+  g += `<line x1="${ml}" x2="${W - mr}" y1="${mt + ph}" y2="${mt + ph}" stroke="var(--axis)"/>`;
+  // x ticks
+  const span = daysBetween(p.xs[0], p.xs[n - 1]) + 1;
+  const minGap = 62; let lastX = -1e9;
+  p.xs.forEach((d, i) => {
+    const dt = parseISO(d); let label = null;
+    if (span <= 50) { if (p.weekly || d === weekStartOf(d)) label = fmtDate(d, { day:'numeric', month:'short' }); }
+    else if (p.weekly ? (dt.getDate() <= 7) : dt.getDate() === 1) label = dt.getMonth() === 0 ? dt.toLocaleDateString(undefined, { month:'short', year:'2-digit' }) : dt.toLocaleDateString(undefined, { month:'short' });
+    if (label && X(i) - lastX >= minGap) { lastX = X(i); g += `<line x1="${X(i)}" x2="${X(i)}" y1="${mt + ph}" y2="${mt + ph + 4}" stroke="var(--axis)"/><text x="${X(i)}" y="${H - 6}" text-anchor="middle">${label}</text>`; }
+  });
+  const col = colorOf(m);
+  const path = arr => { let dstr = '', pen = false; arr.forEach((v, i) => { if (v == null) { pen = false; return; } dstr += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; }); return dstr; };
+  let marks = '';
+  if (p.weekly) {
+    marks += `<path d="${path(p.pts)}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    p.pts.forEach((v, i) => { if (v != null) marks += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`; });
+  } else {
+    if (p.daily) {
+      if (!p.roll) marks += `<path d="${path(p.daily)}" fill="none" stroke="${col}" stroke-width="1" opacity=".45" stroke-linejoin="round"/>`;
+      const r = n > 200 ? 1.8 : 2.6;
+      p.daily.forEach((v, i) => { if (v != null) marks += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${r}" fill="${col}" opacity="${p.roll ? .38 : .8}"/>`; });
+    }
+    if (p.roll) marks += `<path d="${path(p.roll)}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  if (!vals.length) marks += `<text x="${ml + pw / 2}" y="${mt + ph / 2}" text-anchor="middle">No data in this range</text>`;
+  const hover = `<line class="xh" x1="0" x2="0" y1="${mt}" y2="${mt + ph}" stroke="var(--ink3)" stroke-width="1" visibility="hidden"/><circle class="hd" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(m.name)} over time">${g}${marks}${hover}<rect class="hit" x="${ml}" y="0" width="${pw}" height="${H}" fill="transparent"/></svg>`;
+}
+function setReadout(i, idx){
+  const p = chartPanels[i]; const el = document.getElementById('ro' + i); if (!el) return;
+  const m = p.m; const n = p.xs.length;
+  if (idx == null) {
+    // latest value in range
+    const arr = p.weekly ? p.pts : p.fullDaily; let j = n - 1; while (j >= 0 && arr[j] == null) j--;
+    if (j < 0) { el.textContent = ''; return; }
+    const d = p.xs[j];
+    el.textContent = p.weekly ? `Latest week (${fmtDate(d, { day:'numeric', month:'short' })}): ${fmtVal(m, arr[j])}` :
+      `Latest ${fmtDate(d, { day:'numeric', month:'short' })}: ${m.type === 'yesno' ? (arr[j] ? 'Yes' : 'No') : fmtVal(m, arr[j])}${p.fullRoll[j] != null ? ` · 7-day ${p.isSum ? 'total' : 'avg'} ${fmtVal(m, p.fullRoll[j])}` : ''}`;
+    return;
+  }
+  const d = p.xs[idx];
+  if (p.weekly) { el.textContent = `Week of ${fmtDate(d, { day:'numeric', month:'short', year:'numeric' })}: ${fmtVal(m, p.pts[idx])} ${p.pts[idx] == null ? '' : (p.isSum ? 'total' : m.type === 'yesno' ? 'of days' : 'avg')}`; return; }
+  const dv = p.fullDaily[idx], rv = p.fullRoll[idx];
+  el.textContent = `${fmtDate(d, { weekday:'short', day:'numeric', month:'short', year:'numeric' })}: ${dv == null ? 'no entry' : m.type === 'yesno' ? (dv ? 'Yes' : 'No') : fmtVal(m, dv)}${rv != null ? ` · 7-day ${p.isSum ? 'total' : 'avg'} ${fmtVal(m, rv)}` : ''}`;
+}
+function hover(idx){
+  document.querySelectorAll('#charts .cpanel').forEach((el, i) => {
+    const p = chartPanels[i]; if (!p) return;
+    const xh = el.querySelector('.xh'), hd = el.querySelector('.hd');
+    if (idx == null) { xh.setAttribute('visibility', 'hidden'); hd.setAttribute('visibility', 'hidden'); setReadout(i, null); return; }
+    const x = p.X(idx); xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible');
+    const v = p.weekly ? p.pts[idx] : (p.roll ? p.roll[idx] : p.daily[idx]);
+    if (v != null) { hd.setAttribute('cx', x); hd.setAttribute('cy', p.Y(v)); hd.setAttribute('visibility', 'visible'); } else hd.setAttribute('visibility', 'hidden');
+    setReadout(i, idx);
+  });
+}
+
+/* =====================================================================
+   Daily entry
+   ===================================================================== */
+function prevValue(m, date){
+  const ds = Object.keys(state.rows).filter(d => d < date && hasVal(m, d)).sort();
+  const d = ds[ds.length - 1]; return d ? { d, v: state.rows[d][m.id] } : null;
+}
+function renderEntry(){
+  $('#entryDate').value = entryDate;
+  const t = todayISO();
+  $('#entryTitle').textContent = entryDate === t ? 'Today' : entryDate === addDays(t, -1) ? 'Yesterday' : fmtDate(entryDate, { weekday:'long' });
+  const row = state.rows[entryDate] || {};
+  const groups = [];
+  active().forEach(m => { let g = groups.find(x => x.name === (m.category || 'Other')); if (!g) groups.push(g = { name: m.category || 'Other', ms: [] }); g.ms.push(m); });
+  $('#entryForm').innerHTML = groups.map(g => `<div class="card group"><h3>${esc(g.name)}</h3><div class="fields">${g.ms.map(m => fieldHTML(m, row[m.id] ?? '')).join('')}</div></div>`).join('') ||
+    '<div class="card empty">No active metrics. Add some in the Metrics tab.</div>';
+  dirty = false; updateBadge(); renderRecent();
+}
+const wantsPrefill = m => (m.type === 'text' || m.type === 'choice') && (m.prefill ?? m.id === 'm_wake_up_location');
+/* Distinct previous values of a metric, most recently used first */
+function previousValues(m){
+  const map = new Map();
+  Object.keys(state.rows).sort().reverse().forEach(d => {
+    const v = String(state.rows[d][m.id] ?? '').trim(); if (!v) return;
+    const e = map.get(v); if (e) e.n++; else map.set(v, { v, n: 1, last: d });
+  });
+  return [...map.values()];
+}
+function fieldHTML(m, val){
+  const pv = prevValue(m, entryDate);
+  let prefilled = false;
+  if (!val && !state.rows[entryDate] && pv && wantsPrefill(m)) { val = pv.v; prefilled = true; }
+  const unit = unitLabel(m);
+  const lbl = `<label for="f_${m.id}">${esc(m.name)} ${unit ? `<small>(${esc(unit)})</small>` : ''}</label>`;
+  let ctl = '';
+  const id = `f_${m.id}`;
+  switch (m.type) {
+    case 'number': ctl = `<input type="text" inputmode="decimal" id="${id}" value="${esc(val)}">`; break;
+    case 'duration': ctl = `<input type="text" inputmode="decimal" id="${id}" value="${esc(val)}" data-fmt="dur" placeholder="${m.unit === 'm:ss' ? 'e.g. 130' : 'e.g. 839'}" title="Type ${m.unit === 'm:ss' ? '130 for 1:30' : '839 for 8:39'}">`; break;
+    case 'time': { const v = parseClock(val); ctl = `<input type="text" inputmode="numeric" id="${id}" value="${v == null ? esc(val) : fmtClock12(v)}" data-fmt="clock" placeholder="e.g. 742 (AM)">`; break; }
+    case 'rating': { const cur = String(val); ctl = `<div class="opts" id="${id}" data-val="${esc(cur)}">${Array.from({ length: m.max || 5 }, (_, i) => `<button type="button" data-v="${i + 1}" class="${cur === String(i + 1) ? 'on' : ''}">${i + 1}</button>`).join('')}</div>`; break; }
+    case 'yesno': { const y = parseYes(val); const cur = y == null ? '' : String(y); ctl = `<div class="opts" id="${id}" data-val="${cur}"><button type="button" data-v="1" class="${cur === '1' ? 'on' : ''}">Yes</button><button type="button" data-v="0" class="${cur === '0' ? 'on' : ''}">No</button></div>`; break; }
+    case 'choice': {
+      const opts = [...m.options]; if (val && !opts.includes(val)) opts.push(val);
+      ctl = opts.length <= 7 ? `<div class="opts" id="${id}" data-val="${esc(val)}">${opts.map(o => `<button type="button" data-v="${esc(o)}" class="${o === val ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>`
+        : `<select id="${id}"><option value=""></option>${opts.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+      break;
+    }
+    case 'text':
+      ctl = `<div class="combo"><input type="text" id="${id}" value="${esc(val)}" data-combo="${m.id}" role="combobox" aria-expanded="false" aria-autocomplete="list" placeholder="Type or pick ▾"><button type="button" class="combo-btn" data-combo-btn="${m.id}" tabindex="-1" title="Show previous entries" aria-label="Show previous entries">▾</button><ul class="combo-list" role="listbox" hidden></ul></div>`;
+      break;
+    case 'note': ctl = `<textarea id="${id}">${esc(val)}</textarea>`; break;
+  }
+  let hint = m.help ? esc(m.help) : '';
+  if (pv) {
+    const shown = m.type === 'yesno' ? (parseYes(pv.v) ? 'Yes' : 'No') : m.type === 'note' ? (pv.v.length > 30 ? pv.v.slice(0, 30) + '…' : pv.v) : pv.v;
+    const reuse = (m.type === 'text' || m.type === 'choice') && !val ? ` <button type="button" data-reuse="${m.id}" data-v="${esc(pv.v)}">use it</button>` : '';
+    hint = prefilled ? (hint ? hint + ' · ' : '') + `Filled in from ${fmtDate(pv.d, { weekday:'short', day:'numeric', month:'short' })}. Change it if needed`
+      : (hint ? hint + ' · ' : '') + `Last: ${esc(shown)} (${fmtDate(pv.d, { weekday:'short', day:'numeric', month:'short' })})${reuse}`;
+  }
+  return `<div class="field ${m.type === 'note' ? 'wide' : ''}" data-id="${m.id}">${lbl}${ctl}<div class="hint">${hint}</div></div>`;
+}
+function readForm(){
+  const out = {}; let bad = [];
+  active().forEach(m => {
+    const el = document.getElementById('f_' + m.id); if (!el) return;
+    const raw = el.classList.contains('opts') ? el.dataset.val : el.value;
+    const n = normalize(m, raw);
+    el.closest('.field').classList.toggle('err', !n.ok);
+    if (!n.ok) bad.push(m.name); else if (n.value !== '') out[m.id] = n.value;
+  });
+  return { out, bad };
+}
+function updateBadge(){
+  const b = $('#entryBadge');
+  if (dirty) { b.className = 'badge dirty'; b.textContent = 'Unsaved changes'; }
+  else if (state.rows[entryDate]) { b.className = 'badge saved'; b.textContent = '✓ Saved'; }
+  else { b.className = 'badge new'; b.textContent = 'New entry'; }
+  $('#deleteEntry').style.visibility = state.rows[entryDate] ? 'visible' : 'hidden';
+}
+async function saveEntry(){
+  const { out, bad } = readForm();
+  if (bad.length) { toast('Please check: ' + bad.join(', ') + (bad.some(n => ['duration', 'time'].includes(metricByName(n)?.type)) ? ' (type e.g. 745 or 7:45)' : ''), true); return; }
+  const d = entryDate;
+  if (state.mode === 'onedrive' && !(await odToken())) {
+    // Sign-in has lapsed: park the entry, sign in, and it is saved automatically on return
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify({ d, out })); dirty = false;
+    toast('Signing in to OneDrive first. Your entry will be saved when you come back.');
+    if (await odSignIn(false) === false) { sessionStorage.removeItem(PENDING_KEY); dirty = true; }
+    return;
+  }
+  if (await applyEntry(d, out)) { dirty = false; toast('Saved ' + fmtDate(d, { weekday:'long', day:'numeric', month:'short' })); renderEntry(); }
+}
+function applyEntry(d, out){
+  return mutate(() => {
+    // Keep values for archived metrics that the form doesn't show
+    const keep = {}; const prev = state.rows[d] || {};
+    state.metrics.filter(m => m.archived).forEach(m => { if (prev[m.id] != null) keep[m.id] = prev[m.id]; });
+    const merged = Object.assign(keep, out);
+    if (Object.keys(merged).length) state.rows[d] = merged; else delete state.rows[d];
+  });
+}
+const metricByName = n => state.metrics.find(m => m.name === n);
+function setEntryDate(d){
+  if (!d) return;
+  if (dirty && d !== entryDate && !confirm('You have unsaved changes. Discard them?')) { $('#entryDate').value = entryDate; return; }
+  entryDate = d; renderEntry();
+}
+function renderRecent(){
+  const t = todayISO(); const n = active().filter(m => m.type !== 'note').length || 1; let html = '';
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(t, -i); const r = state.rows[d] || {};
+    const c = active().filter(m => m.type !== 'note' && r[m.id] != null && r[m.id] !== '').length; const pct = Math.round(c / n * 100);
+    html += `<li data-d="${d}" class="${d === entryDate ? 'cur' : ''}"><span style="width:92px">${i === 0 ? 'Today' : i === 1 ? 'Yesterday' : fmtDate(d)}</span><span class="bar"><i style="width:${pct}%"></i></span><span class="pct">${state.rows[d] ? pct + '%' : '—'}</span></li>`;
+  }
+  $('#recentList').innerHTML = html;
+}
+
+/* =====================================================================
+   Metrics manager
+   ===================================================================== */
+function renderMetrics(){
+  const showArch = $('#showArchived').checked;
+  const list = state.metrics.filter(m => showArch || !m.archived);
+  $('#metricRows').innerHTML = list.map(m => {
+    const i = state.metrics.indexOf(m);
+    return `<tr class="${m.archived ? 'archived' : ''}">
+      <td><button class="btn icon" data-up="${i}" ${i === 0 ? 'disabled' : ''} title="Move up">↑</button> <button class="btn icon" data-down="${i}" ${i === state.metrics.length - 1 ? 'disabled' : ''} title="Move down">↓</button></td>
+      <td><span class="sw" style="display:inline-block;background:${colorOf(m)};margin-right:7px"></span><b>${esc(m.name)}</b> ${m.archived ? '<span class="tag">archived</span>' : ''}</td>
+      <td>${esc(m.category)}</td>
+      <td>${TYPE_LABEL[m.type]}${unitLabel(m) ? ` <span class="muted">(${esc(unitLabel(m))})</span>` : ''}${m.type === 'choice' ? ` <span class="muted">${esc(m.options.join(', '))}</span>` : ''}</td>
+      <td>${NUMERIC.has(m.type) ? (m.type === 'yesno' ? '% of days' : m.agg === 'sum' ? 'Total' : 'Average') : '<span class="muted">most common</span>'}</td>
+      <td>${NUMERIC.has(m.type) ? { up:'Higher', down:'Lower', none:'<span class="muted">Neutral</span>' }[m.dir] : ''}</td>
+      <td>${m.dashboard ? '✓' : ''}</td>
+      <td>${m.streak === 'positive' ? 'Days with value' : m.streak === 'zero' ? 'Days at zero' : ''}</td>
+      <td><button class="btn" data-edit="${m.id}">Edit</button></td></tr>`;
+  }).join('');
+}
+let editing = null;
+function openMetric(id){
+  editing = id ? metricById(id) : null;
+  const m = editing || mk('', '', 'number', { id: '' });
+  $('#mdTitle').textContent = editing ? 'Edit metric' : 'Add metric';
+  $('#mdName').value = m.name; $('#mdCat').value = m.category; $('#mdType').value = m.type;
+  $('#mdUnit').value = m.type === 'number' ? m.unit : ''; $('#mdDurUnit').value = m.type === 'duration' ? (m.unit || 'h:mm') : 'h:mm';
+  $('#mdMax').value = m.max || 5; $('#mdOptions').value = (m.options || []).join(', ');
+  $('#mdAgg').value = m.agg; $('#mdDir').value = m.dir; $('#mdDec').value = m.decimals ?? ''; $('#mdStreak').value = m.streak;
+  $('#mdPrefill').checked = editing ? wantsPrefill(m) : false;
+  $('#mdHelp').value = m.help || ''; $('#mdDash').checked = !!m.dashboard; $('#mdArch').checked = !!m.archived;
+  $('#catList').innerHTML = [...new Set(state.metrics.map(x => x.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+  const hasData = editing && Object.values(state.rows).some(r => r[editing.id] != null && r[editing.id] !== '');
+  $('#mdDelete').style.display = editing ? '' : 'none';
+  $('#mdDelete').textContent = hasData ? 'Delete (has data)' : 'Delete';
+  syncMetricForm(); $('#metricDlg').showModal(); $('#mdName').focus();
+}
+function syncMetricForm(){
+  const t = $('#mdType').value; const num = NUMERIC.has(t);
+  const show = (id, on) => $(id).style.display = on ? '' : 'none';
+  show('#mdUnitWrap', t === 'number'); show('#mdDurWrap', t === 'duration'); show('#mdMaxWrap', t === 'rating');
+  show('#mdOptWrap', t === 'choice'); show('#mdAggWrap', num && t !== 'yesno' && t !== 'time' && t !== 'rating');
+  show('#mdPrefillWrap', t === 'text' || t === 'choice');
+  show('#mdDirWrap', num); show('#mdDecWrap', t === 'number'); show('#mdStreakWrap', t === 'number' || t === 'yesno');
+}
+async function saveMetric(e){
+  e.preventDefault();
+  const name = $('#mdName').value.trim();
+  if (!name) return;
+  if (name.toLowerCase() === 'date') { toast('“Date” is reserved for the date column.', true); return; }
+  if (state.metrics.some(m => m.name.toLowerCase() === name.toLowerCase() && m !== editing)) { toast('A metric called “' + name + '” already exists.', true); return; }
+  const t = $('#mdType').value;
+  const vals = {
+    name, category: $('#mdCat').value.trim() || 'Other', type: t,
+    unit: t === 'number' ? $('#mdUnit').value.trim() : t === 'duration' ? $('#mdDurUnit').value : '',
+    max: Math.max(2, Math.min(10, +$('#mdMax').value || 5)),
+    options: $('#mdOptions').value.split(',').map(s => s.trim()).filter(Boolean),
+    agg: (t === 'number' || t === 'duration') ? $('#mdAgg').value : 'avg',
+    dir: $('#mdDir').value, decimals: $('#mdDec').value,
+    streak: (t === 'number' || t === 'yesno') ? $('#mdStreak').value : 'none',
+    prefill: (t === 'text' || t === 'choice') && $('#mdPrefill').checked,
+    help: $('#mdHelp').value.trim(), dashboard: $('#mdDash').checked, archived: $('#mdArch').checked,
+  };
+  if (t === 'choice' && !vals.options.length) { toast('Add at least one option for a choice metric.', true); return; }
+  if (editing && editing.type !== t && Object.values(state.rows).some(r => r[editing.id]) && !confirm('Changing the type keeps the existing values as they are, but some may no longer be read correctly. Continue?')) return;
+  const id = editing?.id;
+  const ok = await mutate(() => {
+    if (id) { const m = metricById(id); Object.assign(m, vals); }
+    else { const m = mk(name, vals.category, t, Object.assign(vals, { id: newId(), color: nextColor() })); state.metrics.push(m); if (state.ui.chartMetrics && NUMERIC.has(t) && vals.dashboard) state.ui.chartMetrics.push(m.id); }
+  });
+  if (ok) { $('#metricDlg').close(); toast(id ? 'Metric updated' : 'Metric added. It now shows on the entry form.'); renderMetrics(); }
+}
+async function deleteMetric(){
+  if (!editing) return;
+  const id = editing.id, name = editing.name;
+  const n = Object.values(state.rows).filter(r => r[id] != null && r[id] !== '').length;
+  if (n && !confirm(`“${name}” has values on ${n} day(s). Deleting removes the column and those values from your spreadsheet. If you only want to hide it, use Archived instead.\n\nDelete it permanently?`)) return;
+  if (!n && !confirm(`Delete “${name}”?`)) return;
+  const ok = await mutate(() => { state.metrics = state.metrics.filter(m => m.id !== id); Object.values(state.rows).forEach(r => delete r[id]); for (const d in state.rows) if (!Object.keys(state.rows[d]).length) delete state.rows[d]; });
+  if (ok) { $('#metricDlg').close(); toast('Deleted “' + name + '”'); renderMetrics(); }
+}
+
+/* =====================================================================
+   Data & settings
+   ===================================================================== */
+function renderData(){
+  const info = $('#storageInfo'); const days = Object.keys(state.rows).sort();
+  const acct = msTokens()?.name || msTokens()?.hint;
+  const loc = state.mode === 'onedrive' ? `<b>OneDrive</b> · ${esc(odFolder())}${acct ? ` · signed in as ${esc(acct)}` : ''}${state.granted ? '' : ' (signed out)'}`
+    : state.mode === 'folder' ? `<b>${esc(state.dir?.name || '')}</b> folder on this PC${state.granted ? '' : ' (needs reconnecting)'}`
+    : state.mode === 'browser' ? '<b>This browser only</b>. Sign in to OneDrive or connect a folder to keep a CSV file' : 'Not set up';
+  info.innerHTML = `<span>Location</span><span>${loc}</span><span>Data file</span><span><code>${CSV_NAME}</code></span><span>Metric settings</span><span><code>${META_NAME}</code></span>
+    <span>Entries</span><span>${days.length} day${days.length === 1 ? '' : 's'}${days.length ? ` · ${fmtDate(days[0], { day:'numeric', month:'short', year:'numeric' })} to ${fmtDate(days[days.length - 1], { day:'numeric', month:'short', year:'numeric' })}` : ''}</span>
+    <span>Metrics</span><span>${active().length} active${state.metrics.length > active().length ? `, ${state.metrics.length - active().length} archived` : ''}</span>`;
+  $('#connectBtn').textContent = state.mode === 'folder' ? (state.granted ? 'Change folder…' : 'Reconnect folder') : 'Use a folder on this PC…';
+  $('#connectBtn').style.display = fsSupported ? '' : 'none';
+  $('#odBtn').textContent = state.mode === 'onedrive' && state.granted ? 'Sign out of OneDrive' : 'Sign in to OneDrive…';
+  $('#odBtn').classList.toggle('primary', !(state.mode === 'onedrive' && state.granted));
+  $('#connectBtn').classList.toggle('primary', false);
+  $('#odClient').value = msClientId();
+  $$('.cidrow').forEach(e => e.style.display = MS_CLIENT_ID ? 'none' : '');   // hide the ID box once it's built into the page
+  $('#odFolder').value = odFolder();
+  $$('#weekStartSeg button').forEach(b => b.classList.toggle('on', +b.dataset.w === state.settings.weekStart));
+  const ms = active();
+  const rows = days.slice().reverse().slice(0, 1000);
+  $('#dataTable').innerHTML = `<thead><tr><th>Date</th>${ms.map(m => `<th>${esc(m.name)}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(d => `<tr class="click" data-d="${d}"><td>${fmtDate(d, { weekday:'short', day:'numeric', month:'short', year:'numeric' })}</td>${ms.map(m => {
+      const v = state.rows[d][m.id] ?? ''; const num = NUMERIC.has(m.type);
+      const shown = m.type === 'yesno' && v !== '' ? (parseYes(v) ? 'Yes' : 'No') : m.type === 'note' && v.length > 40 ? v.slice(0, 40) + '…' : v;
+      return `<td class="${num ? 'num' : ''}" ${m.type === 'note' ? `title="${esc(v)}"` : ''}>${esc(shown)}</td>`; }).join('')}</tr>`).join('')
+  }</tbody>`;
+  if (!rows.length) $('#dataTable').innerHTML += `<tbody><tr><td class="muted" colspan="${ms.length + 1}">No entries yet.</td></tr></tbody>`;
+}
+function download(name, text){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type:'text/csv;charset=utf-8' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+async function importCSV(file){
+  const text = await file.text();
+  const before = state.metrics.length;
+  let res;
+  const ok = await mutate(() => {
+    res = rowsFromCSV(text);
+    let n = 0; for (const d in res.rows) { state.rows[d] = Object.assign(state.rows[d] || {}, res.rows[d]); n++; }
+    res.n = n;
+  });
+  if (ok) toast(`Imported ${res.n} day(s)${res.added.length ? ', new metrics: ' + res.added.join(', ') : ''}${res.skipped ? `, skipped ${res.skipped} row(s) with no readable date` : ''}`);
+  renderAll();
+}
+
+/* =====================================================================
+   Events
+   ===================================================================== */
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showView(b.dataset.view); });
+$('#statusPill').addEventListener('click', async () => {
+  if (state.mode === 'onedrive' && !state.granted) { if (await odToken()) { state.granted = true; try { await loadFromFolder(false); } catch (e) { toast(e.message, true); } renderAll(); } else odSignIn(false); }
+  else if (state.mode === 'folder' && !state.granted) { if (await ensurePermission(true)) { try { await loadFromFolder(false); toast('Reconnected'); } catch (e) { toast(e.message, true); } } renderAll(); }
+  else showView('data');
+});
+$('#goEntry').addEventListener('click', () => { entryDate = todayISO(); showView('entry'); });
+$('#weekPrev').addEventListener('click', () => { refWeek = addDays(refWeek, -7); renderDashboard(); });
+$('#weekNext').addEventListener('click', () => { refWeek = addDays(refWeek, 7); renderDashboard(); });
+$('#weekToday').addEventListener('click', () => { refWeek = weekStartOf(todayISO()); renderDashboard(); });
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return; const id = b.dataset.id; const a = state.ui.chartMetrics;
+  const i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id);
+  // keep panel order = metric order
+  state.ui.chartMetrics = state.metrics.map(m => m.id).filter(x => a.includes(x));
+  saveUI(); renderChartControls(); renderCharts();
+});
+$('#rangeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.ui.range = b.dataset.r;
+  if (b.dataset.r === 'custom') { const [f, t] = chartRange(); $('#rangeFrom').value = state.ui.from || f; $('#rangeTo').value = state.ui.to || t; }
+  saveUI(); renderChartControls(); renderCharts(); });
+$('#modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.ui.chartMode = b.dataset.m; saveUI(); renderChartControls(); renderCharts(); });
+['#rangeFrom', '#rangeTo'].forEach(s => $(s).addEventListener('change', () => { state.ui.from = $('#rangeFrom').value; state.ui.to = $('#rangeTo').value; saveUI(); renderCharts(); }));
+let rzTimer; new ResizeObserver(() => { clearTimeout(rzTimer); rzTimer = setTimeout(() => { if (state.ui.view === 'dashboard') renderCharts(); }, 120); }).observe($('#charts'));
+
+$('#entryDate').addEventListener('change', e => setEntryDate(e.target.value));
+$('#dayPrev').addEventListener('click', () => setEntryDate(addDays(entryDate, -1)));
+$('#dayNext').addEventListener('click', () => setEntryDate(addDays(entryDate, 1)));
+$('#dayToday').addEventListener('click', () => setEntryDate(todayISO()));
+$('#saveEntry').addEventListener('click', saveEntry);
+$('#revertEntry').addEventListener('click', () => { dirty = false; renderEntry(); });
+$('#deleteEntry').addEventListener('click', async () => {
+  if (!confirm(`Delete everything logged for ${fmtDate(entryDate, { weekday:'long', day:'numeric', month:'long' })}?`)) return;
+  const d = entryDate; if (await mutate(() => { delete state.rows[d]; })) { toast('Entry deleted'); dirty = false; renderEntry(); }
+});
+$('#entryForm').addEventListener('click', e => {
+  const b = e.target.closest('.opts button');
+  if (b) { const g = b.parentElement; const v = b.dataset.v; const now = g.dataset.val === v ? '' : v; g.dataset.val = now; g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === now)); dirty = true; updateBadge(); return; }
+  const r = e.target.closest('[data-reuse]');
+  if (r) { const m = metricById(r.dataset.reuse); const el = document.getElementById('f_' + m.id);
+    if (el.classList.contains('opts')) { el.dataset.val = r.dataset.v; el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === r.dataset.v)); } else el.value = r.dataset.v;
+    r.remove(); dirty = true; updateBadge(); }
+});
+$('#entryForm').addEventListener('input', e => { dirty = true; updateBadge(); if (e.target.dataset.combo) openCombo(e.target, e.target.value); });
+
+/* ---------- Combo box: type freely, or pick from previous values ---------- */
+function openCombo(input, filter){
+  const m = metricById(input.dataset.combo); const ul = input.parentElement.querySelector('.combo-list');
+  const f = (filter || '').trim().toLowerCase();
+  let items = previousValues(m);
+  if (f) items = items.filter(x => x.v.toLowerCase().includes(f));
+  const exact = previousValues(m).some(x => x.v.toLowerCase() === f);
+  let html = items.slice(0, 60).map(x => `<li role="option" data-v="${esc(x.v)}"><span>${esc(x.v)}</span><small>${x.n} day${x.n === 1 ? '' : 's'} · last ${fmtDate(x.last, { day:'numeric', month:'short', year: x.last.slice(0,4) === todayISO().slice(0,4) ? undefined : '2-digit' })}</small></li>`).join('');
+  if (f && !exact) html = `<li class="new" role="option" data-v="${esc(filter.trim())}"><span>Use new: “${esc(filter.trim())}”</span></li>` + html;
+  if (!html) { closeCombos(); return; }
+  closeCombos(ul); ul.innerHTML = html; ul.hidden = false; input.setAttribute('aria-expanded', 'true');
+}
+function closeCombos(except){
+  document.querySelectorAll('.combo-list').forEach(ul => { if (ul !== except) { ul.hidden = true; ul.parentElement.querySelector('input').setAttribute('aria-expanded', 'false'); } });
+}
+function pickCombo(li){
+  const input = li.closest('.combo').querySelector('input');
+  input.value = li.dataset.v; closeCombos(); input.focus();
+  dirty = true; updateBadge();
+  const hint = input.closest('.field').querySelector('.hint'); if (hint && hint.textContent.startsWith('Filled in')) hint.textContent = '';
+}
+$('#entryForm').addEventListener('mousedown', e => {
+  const btn = e.target.closest('[data-combo-btn]');
+  if (btn) { e.preventDefault(); const input = btn.parentElement.querySelector('input'); const ul = btn.parentElement.querySelector('.combo-list');
+    if (!ul.hidden) closeCombos(); else { openCombo(input, ''); input.focus(); } return; }
+  const li = e.target.closest('.combo-list li'); if (li) { e.preventDefault(); pickCombo(li); }
+});
+$('#entryForm').addEventListener('keydown', e => {
+  const input = e.target; if (!input.dataset || !input.dataset.combo) return;
+  const ul = input.parentElement.querySelector('.combo-list');
+  const lis = [...ul.querySelectorAll('li')]; const i = lis.findIndex(l => l.classList.contains('act'));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (ul.hidden) { openCombo(input, ''); return; }
+    const j = e.key === 'ArrowDown' ? Math.min(lis.length - 1, i + 1) : Math.max(0, i - 1);
+    lis.forEach((l, k) => l.classList.toggle('act', k === j)); lis[j]?.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') { if (!ul.hidden && i >= 0) { e.preventDefault(); pickCombo(lis[i]); } else closeCombos(); }
+  else if (e.key === 'Escape' || e.key === 'Tab') closeCombos();
+});
+/* Tidy quick-entry times and durations when leaving the field: 742 → 7:42 AM, 839 → 8:39 */
+$('#entryForm').addEventListener('change', e => {
+  const el = e.target, kind = el.dataset && el.dataset.fmt; if (!kind) return;
+  const m = metricById(el.id.slice(2)); const raw = el.value.trim();
+  const field = el.closest('.field');
+  if (!raw) { field.classList.remove('err'); return; }
+  const v = kind === 'clock' ? parseClock(raw) : parseDur(raw, m.unit);
+  field.classList.toggle('err', v == null);
+  if (v != null) el.value = kind === 'clock' ? fmtClock12(v) : fmtHM(v);
+});
+$('#entryForm').addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.combo) setTimeout(() => { if (!e.target.parentElement.contains(document.activeElement)) closeCombos(); }, 120); });
+document.addEventListener('mousedown', e => { if (!e.target.closest('.combo')) closeCombos(); });
+$('#recentList').addEventListener('click', e => { const li = e.target.closest('li'); if (li) setEntryDate(li.dataset.d); });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (state.ui.view === 'entry') saveEntry(); } });
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+$('#addMetric').addEventListener('click', () => openMetric(null));
+$('#showArchived').addEventListener('change', renderMetrics);
+$('#metricRows').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.edit) return openMetric(b.dataset.edit);
+  const i = b.dataset.up != null ? +b.dataset.up : b.dataset.down != null ? +b.dataset.down : null; if (i == null) return;
+  const j = b.dataset.up != null ? i - 1 : i + 1;
+  if (await mutate(() => { const a = state.metrics; [a[i], a[j]] = [a[j], a[i]]; })) renderMetrics();
+});
+$('#mdType').addEventListener('change', syncMetricForm);
+$('#metricForm').addEventListener('submit', saveMetric);
+$('#mdCancel').addEventListener('click', () => $('#metricDlg').close());
+$('#mdDelete').addEventListener('click', deleteMetric);
+
+$('#connectBtn').addEventListener('click', async () => {
+  if (state.mode === 'folder' && !state.granted) { if (await ensurePermission(true)) { await loadFromFolder(false); toast('Reconnected'); } renderAll(); return; }
+  await connectFolder();
+});
+$('#odBtn').addEventListener('click', () => {
+  if (state.mode === 'onedrive' && state.granted) { if (confirm('Sign out of OneDrive on this device?')) odSignOut(); return; }
+  odSignIn(false);
+});
+$('#odClient').addEventListener('change', e => { state.ui.msClientId = e.target.value.trim(); saveUI(); });
+$('#odFolder').addEventListener('change', async e => {
+  state.ui.odFolder = e.target.value.trim().replace(/\\/g, '/') || DEFAULT_OD_FOLDER; saveUI(); e.target.value = odFolder();
+  if (state.mode === 'onedrive' && state.granted) { try { await loadFromFolder(true); toast('Now using OneDrive folder “' + odFolder() + '”'); } catch (err) { toast(err.message, true); } renderAll(); }
+});
+$('#exportBtn').addEventListener('click', () => download(CSV_NAME, toCSV()));
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importCSV(f); e.target.value = ''; });
+$('#weekStartSeg').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; const w = +b.dataset.w; await mutate(() => { state.settings.weekStart = w; }); refWeek = null; renderData(); });
+$('#themeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.ui.theme = b.dataset.t; saveUI(); applyTheme(); if (state.ui.view === 'dashboard') renderCharts(); });
+$('#dataTable').addEventListener('click', e => { const tr = e.target.closest('tr[data-d]'); if (tr) { entryDate = tr.dataset.d; showView('entry'); } });
+
+$('#welcomeConnect').addEventListener('click', async () => { $('#welcomeDlg').close(); state.metrics = structuredClone(DEFAULT_METRICS); await connectFolder(); if (state.mode !== 'folder') { state.mode = 'browser'; writeCache(); } renderAll(); });
+$('#welcomeOneDrive').addEventListener('click', () => { $('#welcomeDlg').close(); state.mode = 'browser'; writeCache(); if (msClientId()) odSignIn(false); else { renderAll(); showView('data'); toast('Enter your Microsoft app (client) ID, then tap Sign in to OneDrive.'); } });
+$('#welcomeBrowser').addEventListener('click', () => { $('#welcomeDlg').close(); state.mode = 'browser'; writeCache(); renderAll(); });
+
+/* =====================================================================
+   Startup
+   ===================================================================== */
+(async function init(){
+  applyTheme();
+  const cache = readCache();
+  if (cache) { state.metrics = cache.metrics || structuredClone(DEFAULT_METRICS); state.rows = cache.rows || {}; Object.assign(state.settings, cache.settings || {}); state.mode = cache.mode || 'browser'; }
+  else state.metrics = structuredClone(DEFAULT_METRICS);
+  const auth = await odHandleRedirect();          // returning from Microsoft sign-in?
+  if (auth?.ok) state.mode = 'onedrive';
+  let handle = null;
+  if (state.mode !== 'onedrive') {
+    try { handle = await idb.get('dir'); } catch {}
+    if (handle) {
+      state.dir = handle; state.mode = 'folder';
+      if (await ensurePermission(false)) { try { await loadFromFolder(false); } catch (e) { toast('Could not read the data folder: ' + e.message, true); } }
+    }
+  }
+  if (state.mode === 'onedrive') {
+    if (await odToken()) {
+      state.granted = true;
+      try { await loadFromFolder(!!auth?.ok); if (auth?.ok) toast('Signed in. Your log is saved to OneDrive › ' + odFolder()); }
+      catch (e) { toast('Could not read from OneDrive: ' + e.message, true); }
+      const pend = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null');
+      if (pend) {
+        sessionStorage.removeItem(PENDING_KEY); entryDate = pend.d; state.ui.view = 'entry';
+        if (await applyEntry(pend.d, pend.out)) toast('Saved ' + fmtDate(pend.d, { weekday:'long', day:'numeric', month:'short' }));
+      }
+    } else if (auth && !auth.ok) {
+      if (!auth.silent) toast('Sign-in did not finish: ' + (auth.desc || auth.error), true);
+    } else if (msTokens() && Date.now() - (+sessionStorage.getItem('dailylog2027.silentAt') || 0) > 60000) {
+      // The daily sign-in has lapsed: renew it with a quick round trip to Microsoft (no password if you're still signed in there)
+      sessionStorage.setItem('dailylog2027.silentAt', String(Date.now()));
+      if (await odSignIn(true) !== false) return;
+    }
+  }
+  if (!fsSupported) {
+    $('#welcomeConnect').style.display = 'none';
+    $('#welcomeNote').textContent = 'On iPhone and iPad, choose OneDrive. Saving to a folder only works in Edge or Chrome on a computer.';
+  }
+  renderAll();
+  if (!cache && !handle && !auth) $('#welcomeDlg').showModal();
+})();
+</script>
+</body>
+</html>
